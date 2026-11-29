@@ -64,6 +64,7 @@
         shaders.forEach(shader => gl.deleteShader(shader));
       }
       meshes.length = 0; container.dataset.spatialState = 'paused';
+      canvas.width = canvas.height = 1;      // hand the full-screen drawing buffer back; a replay sizes it again
     }
     async function enableTilt() {
       if (disposed || reduced.matches || failed) return false;

@@ -19,10 +19,12 @@
   <link rel="stylesheet" href="saffron-map.css?v=20261118" />
   <link rel="stylesheet" href="secret-pour.css?v=20261118" />
   <link rel="stylesheet" href="sunken-atelier.css?v=20261118" />
+  <link rel="stylesheet" href="scene-manager.css?v=20261128" />
   <link rel="preload" href="assets/floral-spatial/original.webp" as="image" fetchpriority="high">
-  <script src="floral-spatial.js?v=20261117" defer></script>
-  <script src="scenes.js?v=floral-20261117" defer></script>
-  <noscript><style>.page-loader{display:none}.reveal-up{opacity:1;transform:none}</style></noscript>
+  <script src="floral-spatial.js?v=20261128" defer></script>
+  <script src="scene-manager.js?v=20261128" defer></script>
+  <script src="scenes.js?v=20261128" defer></script>
+  <noscript><style>.page-loader{display:none}.reveal-up{opacity:1;transform:none}.scene-host>iframe{display:none}</style></noscript>
   
 
 </head>
@@ -63,7 +65,13 @@
         </div>
         <button id="replayOpening" type="button">Replay floral opening</button>
       </div>
-      <iframe id="rugScene" data-src="scenes/rug-burgundy.html" title="Burgundy velvet rug — drag to uncover the bottle" aria-describedby="rugInstructions"></iframe>
+      <div class="scene-host" data-scene="rug">
+        <picture class="scene-poster" aria-hidden="true">
+          <source media="(max-width: 760px)" srcset="assets/posters/rug-burgundy-phone.webp">
+          <img src="assets/posters/rug-burgundy-desktop.webp" alt="" decoding="async">
+        </picture>
+        <iframe id="rugScene" data-src="scenes/rug-burgundy.html" title="Burgundy velvet rug — drag to uncover the bottle" aria-describedby="rugInstructions"></iframe>
+      </div>
       <p id="rugInstructions" class="rug-instructions">Hold the rug and pull. Choose a color to explore both scenes.</p>
       <noscript><p class="rug-instructions"><a href="scenes/rug-yellow.html">Explore the saffron yellow rug</a></p></noscript>
     </section>
@@ -71,7 +79,7 @@
     <!-- ===== GOLDEN FLORAL IMAGE + INGREDIENTS ===== -->
     <section class="ingredients-hero" id="ingredients">
       <div class="ingredients-image-wrap">
-        <img src="golden-floral.png" alt="Golden saffron elixir with rose petals" class="ingredients-bg" />
+        <img src="assets/media/golden-floral.webp" alt="Golden saffron elixir with rose petals" class="ingredients-bg" decoding="async" />
         <div class="ingredients-overlay">
           <div class="ingredients-list">
             <span class="ing-item">Saffron</span>
@@ -86,12 +94,17 @@
 
     <!-- ===== PERSIAN COURTYARD: a steamed-glass window, "Pet the cats" — wipe it, tap it, and you are in ===== -->
     <section class="courtyard-experience" id="courtyard" aria-label="A window into the Golabii courtyard">
-      <iframe
-        id="courtyardScene"
-        src="scenes/courtyard-window.html?v=20261107"
-        title="Golabii Persian courtyard — wipe the steamed glass, find Golnar, tap to step in and meet the cats"
-        loading="lazy"
-      ></iframe>
+      <div class="scene-host" data-scene="courtyard" data-keep="3" data-keep-small="2.5">
+        <picture class="scene-poster" aria-hidden="true">
+          <source media="(max-width: 760px)" srcset="assets/posters/courtyard-phone.webp">
+          <img src="assets/posters/courtyard-desktop.webp" alt="" decoding="async" loading="lazy">
+        </picture>
+        <iframe
+          id="courtyardScene"
+          data-src="scenes/courtyard-window.html?v=20261128"
+          title="Golabii Persian courtyard — wipe the steamed glass, find Golnar, tap to step in and meet the cats"
+        ></iframe>
+      </div>
     </section>
 
     <!-- ===== CONTENT SECTIONS — Book cover layout ===== -->
@@ -100,9 +113,7 @@
       <div class="section-inner-book reveal-up">
         <h3 class="section-label">Why Golabii</h3>
         <div class="section-media-book">
-          <video class="section-video" muted loop playsinline preload="auto" poster="unnamed.png">
-            <source src="11.mp4" type="video/mp4">
-          </video>
+          <video class="section-video" muted loop playsinline preload="none" data-poster="assets/media/why-poster.webp" data-src="assets/media/11-720.mp4" data-src-large="assets/media/11-1080.mp4"></video>
         </div>
         <h2 class="section-title-book">A new kind of drink<br>from a new kind of company</h2>
         <p class="section-desc">A new kind of attempt at fixing the world. We're tired of corporations and people in power not caring about humanity. We are a new startup selling premium, never-before-seen ingredients and cultural drinks into your life to brighten up your day and your soul. Our ancient recipe is steam-distilled, superfood, anti-inflammatory, and neurotrophic — and our goal is to raise money and awareness to help the people of Iran, especially the women, students, and all those hurt in the protest genocide.</p>
@@ -113,9 +124,7 @@
       <div class="section-inner-book reveal-up">
         <h3 class="section-label">our dream</h3>
         <div class="section-media-book">
-          <video class="section-video" muted loop playsinline preload="auto" poster="rose-petals.png">
-            <source src="we.mp4" type="video/mp4">
-          </video>
+          <video class="section-video" muted loop playsinline preload="none" data-poster="assets/media/dream-poster.webp" data-src="assets/media/we-720.mp4" data-src-large="assets/media/we-1080.mp4"></video>
         </div>
         <h2 class="section-title-book">Building Hope,<br>One Sip at a Time</h2>
         <p class="section-desc">We are currently in contact with schools, clubs, and community leaders of the diaspora and expats to help make this a long-term effort for Iran. (We have unfortunately lost contact with our team inside Iran.)</p>
@@ -125,23 +134,33 @@
     <!-- ===== THE SECRET POUR: saffron syrup runs down a garden window and finds the words that stay dry ===== -->
     <section class="secret-pour" id="secret" aria-labelledby="spText">
       <p class="sp-text" id="spText">Golabii: luxury premium ingredients, for good causes, by the people, for the people. Gifts, events, decentralized, community-based.</p>
-      <iframe
-        id="secretPourScene"
-        src="scenes/secret-pour/index.html?v=20261118"
-        title="Saffron syrup pours down a garden window and uncovers: luxury premium ingredients, for good causes, by the people, for the people"
-        loading="lazy"
-      ></iframe>
+      <div class="scene-host" data-scene="secret-pour">
+        <picture class="scene-poster" aria-hidden="true">
+          <source media="(max-width: 760px)" srcset="assets/posters/secret-pour-phone.webp">
+          <img src="assets/posters/secret-pour-desktop.webp" alt="" decoding="async" loading="lazy">
+        </picture>
+        <iframe
+          id="secretPourScene"
+          data-src="scenes/secret-pour/index.html?v=20261128"
+          title="Saffron syrup pours down a garden window and uncovers: luxury premium ingredients, for good causes, by the people, for the people"
+        ></iframe>
+      </div>
     </section>
 
     <!-- ===== THE SUNKEN ATELIER: three Golabii vessels under saffron water, rose petals to push aside ===== -->
     <section class="sunken-atelier" id="atelier" aria-labelledby="saText">
       <p class="sa-text" id="saText">The sunken atelier: three Golabii vessels, a floral bottle, a clear pouch and a glass bottle filled with a deep red saffron drink, rest under saffron water on a Persian rug among floating rose petals.</p>
-      <iframe
-        id="sunkenAtelierScene"
-        src="scenes/sunken-atelier/index.html?v=20261118"
-        title="The sunken atelier: tap the water to push the rose petals aside, or rain roses over the three Golabii vessels"
-        loading="lazy"
-      ></iframe>
+      <div class="scene-host" data-scene="sunken-atelier">
+        <picture class="scene-poster" aria-hidden="true">
+          <source media="(max-width: 760px)" srcset="assets/posters/sunken-atelier-phone.webp">
+          <img src="assets/posters/sunken-atelier-desktop.webp" alt="" decoding="async" loading="lazy">
+        </picture>
+        <iframe
+          id="sunkenAtelierScene"
+          data-src="scenes/sunken-atelier/index.html?v=20261128"
+          title="The sunken atelier: tap the water to push the rose petals aside, or rain roses over the three Golabii vessels"
+        ></iframe>
+      </div>
     </section>
 
     <!-- ===== SAFFRON DROPS MAP: Persian student communities, one saffron drop per school ===== -->
@@ -304,19 +323,24 @@
     </section>
 
     <section id="botanical-garden" aria-label="The botanical garden" style="scroll-margin-top:var(--nav-height,80px);background:#25334a">
-      <iframe
-        src="scenes/botanical-garden/index.html"
-        title="Rose, chicory, saffron and pussy willow through the seasons. Select a plant to explore it."
-        loading="lazy"
-        style="display:block;width:100%;height:92vh;height:clamp(420px,92svh,1100px);border:0"
-      ></iframe>
+      <div class="scene-host" data-scene="botanical-garden">
+        <picture class="scene-poster" aria-hidden="true">
+          <source media="(max-width: 760px)" srcset="assets/posters/botanical-garden-phone.webp">
+          <img src="assets/posters/botanical-garden-desktop.webp" alt="" decoding="async" loading="lazy">
+        </picture>
+        <iframe
+          data-src="scenes/botanical-garden/index.html?v=20261128"
+          title="Rose, chicory, saffron and pussy willow through the seasons. Select a plant to explore it."
+          style="display:block;width:100%;height:92vh;height:clamp(420px,92svh,1100px);border:0"
+        ></iframe>
+      </div>
     </section>
 
     <section class="content-section">
       <div class="section-inner-book reveal-up">
         <h3 class="section-label">why we're special</h3>
         <div class="section-media-book">
-          <img src="loading-background.png" alt="Golabii ingredients" class="section-img" />
+          <img src="assets/media/loading-background.webp" alt="Golabii ingredients" class="section-img" loading="lazy" decoding="async" />
         </div>
         <h2 class="section-title-book">The World's Most<br>Refreshing Drink</h2>
         <p class="section-desc">50% of all profits will be donated to helping rebuild Iran and those injured, with our goal being to reach 100% at some point.</p>
@@ -325,7 +349,7 @@
 
     <section id="connect" class="spatial-waitlist" aria-label="Join the Golabii waitlist">
       <img
-        src="garden.png"
+        src="assets/media/garden.webp"
         alt=""
         class="spatial-fallback"
         loading="lazy"
@@ -353,7 +377,7 @@
 
   </main>
 
-  <script src="script.js?v=b2b0e9d"></script>
+  <script src="script.js?v=20261128"></script>
   <script src="saffron-map.js?v=20261118" defer></script>
 </body>
 </html>

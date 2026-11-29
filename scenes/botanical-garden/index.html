@@ -2371,14 +2371,14 @@ if (initial) {
   if (index >= 0) focus(index);
 }
 
-let gardenOnScreen=true;
+let gardenOnScreen=true, gardenWarm=false, gardenRewound=false, warmFrames=0;      // gardenWarm: the garden has been drawn with its photographed plants (even off screen)
 new IntersectionObserver(([entry]) => {
   gardenOnScreen=entry.isIntersecting;
   if(gardenOnScreen)dirty=true;
 }).observe(canvas);
 function frame(now) {
   requestAnimationFrame(frame);
-  if (document.hidden || !gardenOnScreen) { last = now; return; }
+  if (gardenWarm && (document.hidden || !gardenOnScreen)) { if (playing && cycleStart !== null) cycleStart += now-last; last = now; return; }   // the seasons wait while nobody is looking
   const dt = Math.min((now-last)/1000,.08);
   last = now;
   if (cycleStart === null) cycleStart = now-pausedElapsed;
@@ -2423,6 +2423,10 @@ function frame(now) {
   canvas.dataset.motionProgress = year.toFixed(3);
   canvas.dataset.visibleSpecimens = focused ? '1' : '4';
   canvas.dataset.cycleCount = String(Math.floor(elapsed/CYCLE_MS));
+  if (!gardenWarm && (canvas.dataset.cutouts !== 'loading' || ++warmFrames > 240)) {
+    if (!gardenOnScreen && !gardenRewound) { gardenRewound = true; cycleStart = now; dirty = true; }      // nobody saw the warm-up: draw the year from its start once more
+    else { gardenWarm = true; try { if (window.parent !== window) window.parent.postMessage({ type: 'golabii-scene-ready' }, location.origin); } catch (e) {} }
+  }
 }
 requestAnimationFrame(frame);
 })();

@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const video = entry.target;
 
       if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+        prepareVideo(video);
         if (currentlyPlaying && currentlyPlaying !== video) {
           currentlyPlaying.pause();
         }
@@ -58,8 +59,31 @@ document.addEventListener('DOMContentLoaded', () => {
     rootMargin: '-5% 0px -5% 0px'
   });
 
+  // Nothing is downloaded until a video is about one screen away: then its poster, then the clip itself
+  // (a 720p encode on phones and standard-density screens, 1080p on large high-density ones).
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const largeScreen = window.matchMedia('(min-width: 761px)').matches && (window.devicePixelRatio || 1) >= 1.5;
+
+  function prepareVideo(video) {
+    if (video.dataset.prepared) return;
+    video.dataset.prepared = 'true';
+    if (video.dataset.poster) video.poster = video.dataset.poster;
+    const source = (largeScreen && video.dataset.srcLarge) || video.dataset.src;
+    if (source) video.src = source;
+    video.preload = saveData ? 'none' : 'auto';
+    if (!saveData) video.load();
+  }
+
+  const videoNearObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      prepareVideo(entry.target);
+      observer.unobserve(entry.target);
+    });
+  }, { rootMargin: '100% 0px' });
+
   allVideos.forEach(video => {
-    video.load();
+    videoNearObserver.observe(video);
     videoObserver.observe(video);
   });
 
@@ -91,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const spatialHero = document.getElementById('connect');
   const spatialCanvas = document.getElementById('spatialCanvas');
 
-  if (spatialHero && spatialCanvas) {
+  const bootSpatialGarden = () => {
     const motionToggle = document.getElementById('motionToggle');
     const spatialHint = document.getElementById('spatialHint');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -517,7 +541,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (texturesStarted) return;
           texturesStarted = true;
 
-          Promise.all([loadImage('garden.png'), loadImage('spatial-depth.png')])
+          Promise.all([loadImage('assets/media/garden.webp'), loadImage('assets/media/spatial-depth.webp')])
             .then(([loadedArtwork, loadedDepth]) => {
               colorImage = loadedArtwork;
               depthImage = loadedDepth;
@@ -554,6 +578,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         resizeObserver.observe(spatialCanvas);
       }
+    }
+  };
+
+  if (spatialHero && spatialCanvas) {
+    if ('IntersectionObserver' in window) {
+      const bootObserver = new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        bootSpatialGarden();
+      }, { rootMargin: '100% 0px' });
+      bootObserver.observe(spatialHero);
+    } else {
+      bootSpatialGarden();
     }
   }
 

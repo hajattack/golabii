@@ -1,0 +1,29 @@
+# How the home page loads
+
+The home page holds five 3D scenes in iframes, two videos, a WebGL garden at the bottom and the floral opening. Three rules keep it light.
+
+## 1. Nothing below the fold is fetched early
+
+- The two section videos carry `data-src` (720p) and `data-src-large` (1080p, for wide high-density screens). `script.js` attaches the poster and source when a video is one screen away. The encodes live in `assets/media/`; the original `we.mp4` and `11.mp4` are untouched and no longer referenced.
+- Large stills are WebP in `assets/media/`. The waitlist garden creates its WebGL context and fetches its textures only when it is one screen away.
+
+## 2. The opening is the loading buffer
+
+`scenes.js` keeps the floral opening up until the rug hero reports its first frame and the ingredients artwork is decoded (2 s minimum, 6 s cap). See `docs/floral-opening.md`.
+
+## 3. Only the scenes around the visitor are alive
+
+`scene-manager.js` owns every scene iframe. Each sits in a `.scene-host` on top of a still poster (`assets/posters/<name>-desktop.webp` and `-phone.webp`).
+
+- A scene loads when it is within one screen, one at a time, nearest first (scenes ahead of the scroll direction before scenes behind).
+- It fades in over its poster when it posts `{ type: 'golabii-scene-ready' }` to the parent (the rug posts `rug-ready`). Without a signal it is shown 4 s after its document loads.
+- It is released (WebGL contexts lost, iframe replaced) when it is more than 2 screens away, 1.5 on phones. `data-keep` / `data-keep-small` on the host override this; the courtyard uses 3 / 2.5 because it takes longest to rebuild.
+- At most 3 scenes are alive at once, 2 on phones. When a scene needs room, the least valuable off-screen one gives way.
+
+A released scene starts from its beginning when the visitor returns.
+
+### Adding a scene
+
+1. Wrap the iframe: `<div class="scene-host" data-scene="name"><picture class="scene-poster">…</picture><iframe data-src="scenes/name.html"></iframe></div>`.
+2. In the scene, draw one frame even while off screen, then post `golabii-scene-ready`. Wait for the scene's own images and fonts first, and keep pausing its render loop while off screen.
+3. Capture its first frame at desktop and phone size for the two posters.

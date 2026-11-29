@@ -271,7 +271,7 @@ const canvas = root.querySelector('.glb-scene');
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const catPrompt = root.querySelector('.glb-cat-prompt');
 const SMALL = Math.min(innerWidth, (screen && screen.width) || innerWidth) < 760;
-const THREE_SRC = root.getAttribute('data-three') || 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+const THREE_SRC = root.getAttribute('data-three') || 'vendor/three-r128.min.js';                                 // the r128 build, shipped next to the page
 const THREE_LOCAL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';                       // the same r128 build, shipped next to the page
 const MANUAL = /[?&]manual\b/.test(location.search);      // test harness drives the clock itself
 const CFG = { text: root.dataset.text || 'Pure|rose water' };
@@ -324,7 +324,7 @@ function start() {
   loadThree().then(build).catch(err => { console.warn('[golabii-works]', err); Hold.fail(); });
 }
 if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '600px 0px' });
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: '120% 0px' });
   io.observe(root);
 } else start();
 
@@ -6528,6 +6528,7 @@ updateCamera(0, 0);
 await tick();
 draw();
 Hold.ready();
+try { if (window.parent !== window) window.parent.postMessage({ type: 'golabii-scene-ready' }, location.origin); } catch (e) {}
 last = performance.now();
 if (!MANUAL) requestAnimationFrame(frame);
 /* ---------- then the world, one zone per slice behind the glass; then the merge; then the director gets the zones ---------- */

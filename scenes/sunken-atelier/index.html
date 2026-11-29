@@ -1811,11 +1811,22 @@ function frame(dt, drawIt) {
   if (!drawIt) return;
   draw(); post();
 }
+/* Embedded: one frame is drawn while the scene is still off screen, so its shaders are compiled before it is seen.
+   It waits for the photographs and fonts first: painting the floor before they arrive means painting it again for each. */
+let warm = EMBED, warmReady = false;
+if (EMBED) {
+  const arrived = im => im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); });
+  const fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready.catch(() => {}) : Promise.resolve();
+  Promise.race([Promise.all([...backImgs.map(arrived), arrived(rugImg), fontsIn]), new Promise(r => setTimeout(r, 5000))]).then(() => { warmReady = true; });
+}
+function drawn() { if (!warm) return; warm = false; try { if (window.parent !== window) window.parent.postMessage({ type: 'golabii-scene-ready' }, location.origin); } catch (e) {} }      // the first frame is on the canvas: tell the page
 function tick(now) {
+  if (warm && warmReady && !onScreen) { last = now; frame(1 / 60, true); drawn(); if (!window.__manual) requestAnimationFrame(tick); return; }
   if (!onScreen) { last = now; if (!window.__manual) requestAnimationFrame(tick); return; }      // scrolled away: nothing moves, nothing is drawn
   const raw = (now - last) / 1000; last = now;
-  if (paused || (calm && phase==='play' && now>activeUntil)) { resize();draw();post();requestAnimationFrame(tick);return; }
+  if (paused || (calm && phase==='play' && now>activeUntil)) { resize();draw();post();drawn();requestAnimationFrame(tick);return; }
   frame(Math.min(raw, 0.05), true);
+  drawn();
   if (raw > 0.034) slow++; else slow = Math.max(0, slow - 2);
   if (slow > 24 && scale > 0.45) { scale = Math.max(0.45, scale * 0.82); slow = 0; }
   if (!window.__manual) requestAnimationFrame(tick);

@@ -1083,7 +1083,7 @@ function frame(now) {
   pass(glassMat, null);
   replayEl.classList.toggle('on', AT === undefined && !reduce && P.tw > 8.7);
 
-  if (firstFrame) { firstFrame = false; veil.classList.add('off'); window.__ready = true; }
+  if (firstFrame) { firstFrame = false; veil.classList.add('off'); window.__ready = true; try { if (window.parent !== window) window.parent.postMessage({ type: 'golabii-scene-ready' }, location.origin); } catch (e) {} }
   frameNo++; window.__frames = frameNo;
   if (DEBUG.includes('still') && frameNo >= 3) return;
   requestAnimationFrame(frame);
