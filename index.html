@@ -14,37 +14,20 @@
   
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="scenes.css?v=floral-20261117" />
-  <link rel="stylesheet" href="floral-spatial.css?v=20261117" />
   <link rel="stylesheet" href="courtyard.css?v=20261001" />
   <link rel="stylesheet" href="saffron-map.css?v=20261118" />
   <link rel="stylesheet" href="secret-pour.css?v=20261118" />
   <link rel="stylesheet" href="sunken-atelier.css?v=20261118" />
   <link rel="stylesheet" href="scene-manager.css?v=20261128" />
   <link rel="stylesheet" href="glass-pill.css?v=20261129c" />
-  <link rel="preload" href="assets/floral-spatial/original.webp" as="image" fetchpriority="high">
-  <script src="floral-spatial.js?v=20261128" defer></script>
   <script src="scene-manager.js?v=20261128" defer></script>
-  <script src="scenes.js?v=20261128" defer></script>
+  <script src="scenes.js?v=20261129-rug" defer></script>
   <script src="glass-pill.js?v=20261129b" defer></script>
-  <noscript><style>.page-loader{display:none}.reveal-up{opacity:1;transform:none}.scene-host>iframe{display:none}</style></noscript>
+  <noscript><style>.reveal-up{opacity:1;transform:none}.scene-host>iframe{visibility:hidden}</style></noscript>
   
 
 </head>
 <body>
-  <!-- One original artwork, progressively enhanced in place with spatial depth. -->
-  <div class="page-loader" id="pageLoader" role="dialog" aria-modal="true" aria-label="Golabii floral opening" data-spatial-state="loading">
-    <img src="assets/floral-spatial/original.webp" alt="Golabii surrounded by sculptural flowers" class="loader-art" width="1254" height="1254" fetchpriority="high">
-    <canvas id="floralCanvas" aria-hidden="true"></canvas>
-    <div class="opening-atmosphere" aria-hidden="true"></div>
-    <div class="opening-footer">
-      <p id="openingHint">A garden in motion</p>
-      <div class="opening-actions">
-        <button id="tiltOpening" type="button" aria-pressed="false" hidden>Enable tilt</button>
-        <button id="skipOpening" type="button">Enter Golabii <span aria-hidden="true">↗</span></button>
-      </div>
-    </div>
-  </div>
-
   <!-- Navigation -->
   <nav class="main-nav">
     <div class="nav-bubble">
@@ -65,12 +48,11 @@
           <button type="button" data-rug-choice="burgundy" aria-pressed="true"><span class="rug-swatch burgundy"></span>Burgundy velvet</button>
           <button type="button" data-rug-choice="yellow" aria-pressed="false"><span class="rug-swatch yellow"></span>Saffron yellow</button>
         </div>
-        <button id="replayOpening" type="button">Replay floral opening</button>
       </div>
       <div class="scene-host" data-scene="rug">
         <picture class="scene-poster" aria-hidden="true">
           <source media="(max-width: 760px)" srcset="assets/posters/rug-burgundy-phone.webp">
-          <img src="assets/posters/rug-burgundy-desktop.webp" alt="" decoding="async">
+          <img src="assets/posters/rug-burgundy-desktop.webp" alt="" fetchpriority="high">
         </picture>
         <iframe id="rugScene" data-src="scenes/rug-burgundy.html" title="Burgundy velvet rug — drag to uncover the bottle" aria-describedby="rugInstructions"></iframe>
       </div>

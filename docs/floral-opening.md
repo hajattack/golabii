@@ -1,4 +1,6 @@
-# Original-art floral opening
+# Original-art floral opening (archived)
+
+This describes the former homepage intro. For current loading behavior, see [How the home page loads](loading.md).
 
 The homepage now progressively enhances one original floral composition. It no longer requests the procedural `scenes/floral.html` iframe. The historic standalone experiment remains available by direct URL.
 

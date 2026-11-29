@@ -1,15 +1,15 @@
 # How the home page loads
 
-The home page holds five 3D scenes in iframes, two videos, a WebGL garden at the bottom and the floral opening. Three rules keep it light.
+The home page holds five 3D scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
 
 ## 1. Nothing below the fold is fetched early
 
 - The two section videos carry `data-src` (720p) and `data-src-large` (1080p, for wide high-density screens). `script.js` attaches the poster and source when a video is one screen away. The encodes live in `assets/media/`; the original `we.mp4` and `11.mp4` are untouched and no longer referenced.
 - Large stills are WebP in `assets/media/`. The waitlist garden creates its WebGL context and fetches its textures only when it is one screen away.
 
-## 2. The opening is the loading buffer
+## 2. The homepage opens on the rug
 
-`scenes.js` keeps the floral opening up until the rug hero reports its first frame and the ingredients artwork is decoded (2 s minimum, 6 s cap). See `docs/floral-opening.md`.
+The browser paints the responsive rug poster first. The scene manager loads the interactive rug when it is in range, including after a visitor returns to the top from a section link. The navigation and color controls are available immediately.
 
 ## 3. Only the scenes around the visitor are alive
 
