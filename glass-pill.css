@@ -1,14 +1,18 @@
 /* =====================================================================
    GOLABII — Glass Ember pill (Join Waitlist in the top bar)
-   A thick glass slab tilted back toward the light, as in the reference:
+   A slim glass slab tilted back toward the light, as in the reference:
    the top face is lit cream → saffron → ember → black from its left end,
-   a glowing rim runs round it, with a lit bevel along its lower edge. Gilded lettering sits in the middle. On hover the
-   slab tips up, the glass fills with saffron from the lit end and the
-   letters turn deep burgundy where the liquid reaches them.
+   a fine glowing rim runs round it, a thin lit edge shows below the face,
+   and faint red reflections curl round inside the dark end. Gilded
+   lettering sits in the middle and a glint sweeps across it now and then.
+   On hover the slab tips up, the glass fills with saffron from the lit end
+   and the letters turn deep burgundy where the liquid reaches them.
+   saffron-parade.js adds the petal parade and the .is-burst flash.
 
-   <a class="gp gp--cta" href="…">
+   <a class="gp gp--cta" href="…" data-saffron-parade="…/flora.webp">
      <span class="gp__glass">
        <i class="gp__fill" aria-hidden="true"></i>
+       <i class="gp__arc" aria-hidden="true"></i>
        <i class="gp__shine" aria-hidden="true"></i>
        <span class="gp__label">Join Waitlist</span>
        <span class="gp__ink" aria-hidden="true">Join Waitlist</span>
@@ -50,30 +54,30 @@
   transition: transform 0.55s cubic-bezier(.2, .9, .25, 1.15);
 }
 
-/* the top face and its rim */
+/* the top face and its fine rim */
 .gp__glass::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  border: 0.08em solid transparent;
+  border: 0.075em solid transparent;
   background:
     /* light caught along the upper face */
-    linear-gradient(180deg, rgba(255, 244, 230, 0.16) 0%, rgba(255, 244, 230, 0) 45%) padding-box,
+    linear-gradient(180deg, rgba(255, 244, 230, 0.15) 0%, rgba(255, 244, 230, 0) 42%) padding-box,
     /* a little darker toward the bottom of the face, so it reads as a solid slab */
-    linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(25, 0, 4, 0.28) 100%) padding-box,
-    /* the light, entering at the left end */
+    linear-gradient(180deg, rgba(0, 0, 0, 0) 55%, rgba(25, 0, 4, 0.30) 100%) padding-box,
+    /* the light, entering at the left end and running a little further in */
     linear-gradient(97deg,
       #fffaf0 0,
-      #ffe9bc 0.55em,
-      #ffcc6c 1.1em,
-      #fb9a33 1.65em,
-      #e5521d 2.2em,
-      #b21e12 2.85em,
-      #5a0509 3.8em,
-      #240107 5.2em,
-      #140004 72%,
+      #ffe9bc 0.6em,
+      #ffcc6c 1.2em,
+      #fb9a33 1.8em,
+      #e5521d 2.45em,
+      #b21e12 3.2em,
+      #5a0509 4.3em,
+      #240107 5.9em,
+      #140004 74%,
       #1d0106 100%) padding-box,
     /* rim: cream on the lit end, glowing red round the dark end */
     linear-gradient(90deg,
@@ -83,38 +87,75 @@
       #ff4a3c 78%,
       #ff9a86 100%) border-box;
   box-shadow:
+    /* a crisp hairline just inside the upper rim */
+    inset 0 0.06em 0 rgba(255, 244, 232, 0.30),
     /* bevel inside the same shape: lit lower edge, softer upper edge */
-    inset 0 -0.16em 0.14em rgba(255, 120, 90, 0.42),
-    inset 0 0.07em 0.08em rgba(255, 240, 222, 0.22),
+    inset 0 -0.15em 0.12em rgba(255, 120, 90, 0.40),
+    inset 0 0.07em 0.08em rgba(255, 240, 222, 0.18),
     /* glow */
-    -0.2em 0 0.7em rgba(255, 210, 160, calc(0.34 * var(--halo))),
-    0 0.1em 1.3em rgba(255, 110, 50, calc(0.26 * var(--halo))),
-    0 0.2em 2.6em rgba(210, 30, 14, calc(0.22 * var(--halo)));
+    -0.2em 0 0.8em rgba(255, 210, 160, calc(0.36 * var(--halo))),
+    0 0.1em 1.4em rgba(255, 110, 50, calc(0.27 * var(--halo))),
+    0 0.25em 3em rgba(210, 30, 14, calc(0.24 * var(--halo)));
+}
+
+/* the slab's thin front edge, seen just below the face */
+.gp__glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  transform: translateY(0.13em);
+  background: linear-gradient(97deg, #ffe2b0 0, #ffad5c 1.3em, #e1541f 2.6em, #9a1a12 3.8em, #43030a 5.6em, #1d0106 76%, #33040b 100%);
+  box-shadow: inset 0 -0.05em 0 rgba(255, 176, 146, 0.65);
 }
 
 /* saffron that fills the glass on hover */
 .gp__fill {
   position: absolute;
-  inset: 0.08em;
+  inset: 0.075em;
   z-index: 0;
   border-radius: inherit;
   background:
-    linear-gradient(180deg, rgba(255, 250, 235, 0.38) 0%, rgba(255, 250, 235, 0) 48%),
-    linear-gradient(97deg, #fff8e8 0, #ffe7aa 18%, #ffc85c 42%, #fca237 66%, #f06a22 86%, #d63c18 100%);
+    linear-gradient(180deg, rgba(255, 250, 235, 0.36) 0%, rgba(255, 250, 235, 0) 46%),
+    linear-gradient(97deg, #fff4df 0, #ffe09a 18%, #ffc152 42%, #fa9c32 66%, #ee6420 86%, #cf3816 100%);
 }
 
-/* a soft specular streak along the top of the face */
+/* faint red reflections curling round inside the dark end */
+.gp__arc,
+.gp__arc::after {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+.gp__arc {
+  z-index: 1;
+  inset: 0.22em 0.2em 0.2em 0.24em;
+  border: 0.04em solid rgba(255, 78, 56, 0.42);
+  -webkit-mask-image: linear-gradient(90deg, transparent 72%, #000 93%), linear-gradient(180deg, rgba(0,0,0,0.35), #000 70%);
+          mask-image: linear-gradient(90deg, transparent 72%, #000 93%), linear-gradient(180deg, rgba(0,0,0,0.35), #000 70%);
+  -webkit-mask-composite: source-in;
+          mask-composite: intersect;
+  transition: opacity 0.45s ease;
+}
+.gp__arc::after {
+  content: '';
+  inset: 0.17em 0.16em 0.15em 0.18em;
+  border: 0.035em solid rgba(255, 78, 56, 0.26);
+}
+
+/* a crisp specular line along the top of the face */
 .gp__shine {
   position: absolute;
   z-index: 1;
-  left: 1.1em;
-  right: 1.3em;
-  top: 0.16em;
-  height: 0.5em;
+  left: 1em;
+  right: 1.5em;
+  top: 0.13em;
+  height: 0.3em;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 238, 215, 0.4), rgba(255, 238, 215, 0));
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 38%, transparent 62%);
-          mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 38%, transparent 62%);
+  background: linear-gradient(180deg, rgba(255, 240, 222, 0.5), rgba(255, 238, 215, 0));
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 40%, transparent 66%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 40%, transparent 66%);
   pointer-events: none;
 }
 
@@ -155,9 +196,11 @@
   padding: 0.06em 1.45em 0;
 }
 
-/* gilded lettering with a dark burgundy edge: reads on the bright end and the dark end */
+/* gilded lettering with a dark burgundy edge; a glint sweeps across it every few seconds */
 .gp__label {
-  background: linear-gradient(180deg, #fffaf0 0%, #ffe8b4 38%, #f3b24c 58%, #ffdc94 80%, #fff1d2 100%);
+  background:
+    linear-gradient(100deg, transparent 44%, rgba(255, 252, 236, 0.95) 50%, transparent 56%) 150% 0 / 260% 100% no-repeat,
+    linear-gradient(180deg, #fffaf0 0%, #ffe8b4 38%, #f3b24c 58%, #ffdc94 80%, #fff1d2 100%);
   -webkit-background-clip: text;
           background-clip: text;
   color: transparent;
@@ -166,6 +209,11 @@
     drop-shadow(0 0 0.03em #3a0307)
     drop-shadow(0 0 0.03em #3a0307)
     drop-shadow(0 0.04em 0.18em rgba(30, 0, 5, 0.85));
+  animation: gp-glint 4.6s cubic-bezier(.45, 0, .2, 1) 2.8s infinite;
+}
+@keyframes gp-glint {
+  0%, 58% { background-position: 150% 0, 0 0; }
+  100%    { background-position: -50% 0, 0 0; }
 }
 
 .gp__ink {
@@ -183,6 +231,8 @@
   -webkit-mask-position: 0 0;
           mask-position: 0 0;
 }
+.kbd .gp:focus-visible .gp__arc,
+.gp.is-lit .gp__arc { opacity: 0; }
 @media (hover: hover) {
   .gp:hover { --halo: 1.7; }
   .gp:hover .gp__glass { transform: rotateX(8deg) translateY(-0.08em); }
@@ -190,12 +240,16 @@
     -webkit-mask-position: 0 0;
             mask-position: 0 0;
   }
+  .gp:hover .gp__arc { opacity: 0; }
 }
+/* the moment the parade bursts out */
+.gp.is-burst { --halo: 2.6; }
 .gp:active .gp__glass { transform: rotateX(14deg) scale(0.97); }
 .main-nav .gp:focus-visible { outline: none !important; }   /* the saffron fill is the focus mark */
 
 @media (prefers-reduced-motion: reduce) {
   .gp__glass, .gp__fill, .gp__ink, .gp__label { transition-duration: 0.01s; }
+  .gp__label { animation: none; }
 }
 
 /* ---------- Join Waitlist sizing ---------- */
