@@ -2,8 +2,7 @@
    GOLABII — Glass Ember pill (Join Waitlist in the top bar)
    A thick glass slab tilted back toward the light, as in the reference:
    the top face is lit cream → saffron → ember → black from its left end,
-   a glowing rim runs round it, and the slab's own thickness shows as a
-   lit edge underneath. Gilded lettering sits in the middle. On hover the
+   a glowing rim runs round it, with a lit bevel along its lower edge. Gilded lettering sits in the middle. On hover the
    slab tips up, the glass fills with saffron from the lit end and the
    letters turn deep burgundy where the liquid reaches them.
 
@@ -26,12 +25,10 @@
 .gp {
   --halo: 1;
   --h: 2.7em;                      /* height of the top face */
-  --depth: 0.34em;                 /* glass thickness */
   --tilt: 22deg;
   --fill-t: 0.75s;
   position: relative;
   display: inline-block;
-  padding-bottom: var(--depth);
   perspective: 14em;
   perspective-origin: 50% 0%;
   text-decoration: none;
@@ -51,25 +48,6 @@
   transform-origin: 50% 100%;
   transform: rotateX(var(--tilt));
   transition: transform 0.55s cubic-bezier(.2, .9, .25, 1.15);
-}
-
-/* the slab's thickness: a lit glass edge showing below the top face,
-   with the outer glow coming off it */
-.gp__glass::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  border-radius: inherit;
-  transform: translateY(var(--depth));
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, 0) 62%, rgba(255, 110, 85, 0.42) 100%),
-    linear-gradient(90deg, #ffe2b0 0, #ffa23f 1.4em, #e0401a 2.4em, #8a0d10 3.6em, #3e020a 5.5em, #300208 78%, #7a0d12 100%);
-  box-shadow:
-    inset 0 -0.07em 0 rgba(255, 196, 160, 0.95),
-    -0.2em 0.1em 0.7em rgba(255, 210, 160, calc(0.34 * var(--halo))),
-    0 0.2em 1.3em rgba(255, 110, 50, calc(0.26 * var(--halo))),
-    0 0.3em 2.6em rgba(210, 30, 14, calc(0.22 * var(--halo)));
 }
 
 /* the top face and its rim */
@@ -104,6 +82,14 @@
       #ff7f60 4em,
       #ff4a3c 78%,
       #ff9a86 100%) border-box;
+  box-shadow:
+    /* bevel inside the same shape: lit lower edge, softer upper edge */
+    inset 0 -0.16em 0.14em rgba(255, 120, 90, 0.42),
+    inset 0 0.07em 0.08em rgba(255, 240, 222, 0.22),
+    /* glow */
+    -0.2em 0 0.7em rgba(255, 210, 160, calc(0.34 * var(--halo))),
+    0 0.1em 1.3em rgba(255, 110, 50, calc(0.26 * var(--halo))),
+    0 0.2em 2.6em rgba(210, 30, 14, calc(0.22 * var(--halo)));
 }
 
 /* saffron that fills the glass on hover */
@@ -147,6 +133,20 @@
                       mask-position var(--fill-t) cubic-bezier(.3, .7, .2, 1);
 }
 
+/* the gold letters are swept away by the opposite mask as the burgundy ones arrive */
+.gp__label {
+  -webkit-mask-image: linear-gradient(90deg, transparent 44%, #000 56%);
+          mask-image: linear-gradient(90deg, transparent 44%, #000 56%);
+  -webkit-mask-size: 250% 100%;
+          mask-size: 250% 100%;
+  -webkit-mask-position: 100% 0;
+          mask-position: 100% 0;
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  transition: -webkit-mask-position var(--fill-t) cubic-bezier(.3, .7, .2, 1),
+                      mask-position var(--fill-t) cubic-bezier(.3, .7, .2, 1);
+}
+
 /* both copies of the label share one grid cell, so they sit dead centre */
 .gp__label,
 .gp__ink {
@@ -178,15 +178,15 @@
 .gp.is-lit { --halo: 1.7; }
 .kbd .gp:focus-visible .gp__glass,
 .gp.is-lit .gp__glass { transform: rotateX(8deg) translateY(-0.08em); }
-.kbd .gp:focus-visible :is(.gp__fill, .gp__ink),
-.gp.is-lit :is(.gp__fill, .gp__ink) {
+.kbd .gp:focus-visible :is(.gp__fill, .gp__ink, .gp__label),
+.gp.is-lit :is(.gp__fill, .gp__ink, .gp__label) {
   -webkit-mask-position: 0 0;
           mask-position: 0 0;
 }
 @media (hover: hover) {
   .gp:hover { --halo: 1.7; }
   .gp:hover .gp__glass { transform: rotateX(8deg) translateY(-0.08em); }
-  .gp:hover :is(.gp__fill, .gp__ink) {
+  .gp:hover :is(.gp__fill, .gp__ink, .gp__label) {
     -webkit-mask-position: 0 0;
             mask-position: 0 0;
   }
@@ -195,7 +195,7 @@
 .main-nav .gp:focus-visible { outline: none !important; }   /* the saffron fill is the focus mark */
 
 @media (prefers-reduced-motion: reduce) {
-  .gp__glass, .gp__fill, .gp__ink { transition-duration: 0.01s; }
+  .gp__glass, .gp__fill, .gp__ink, .gp__label { transition-duration: 0.01s; }
 }
 
 /* ---------- Join Waitlist sizing ---------- */
