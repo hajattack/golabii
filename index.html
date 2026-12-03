@@ -3,10 +3,67 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- Golabii loader: white, then a fall of roses and saffron crocus (once per session) -->
-  <link rel="preload" as="image" href="assets/saffron-parade/flora.webp" fetchpriority="high">
-  <script>(function(d){try{if(!sessionStorage.getItem('gpBurst')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&window.WebGL2RenderingContext){d.classList.add('gpb-on','gpb-lock');d.setAttribute('data-gpb-wait','');setTimeout(function(){d.classList.remove('gpb-lock')},11000)}}catch(e){}})(document.documentElement)</script>
-  <style id="gpBurstCss">#gpBurst{display:none}.gpb-on #gpBurst{display:block;position:fixed;inset:0;z-index:10000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:gpbSafe .5s ease 11s forwards}html.gpb-lock{overflow:hidden}#gpBurst canvas{transition:opacity .35s ease}.gpb-bg{position:absolute;inset:0;background:#fff;--m:linear-gradient(to bottom,transparent calc(var(--rv,-20%) - 14%),#000 var(--rv,-20%));-webkit-mask-image:var(--m);mask-image:var(--m);transition:opacity .35s ease}.gpb-red{position:absolute;inset:0;background:linear-gradient(#2a0910 0,#2a0910 8%,#6a0f1e 18%,#a5142b 38%,#a10f28 62%,#980c26 84%,#4a0915 100%);--f:linear-gradient(to bottom,#000 calc(var(--fr,-20%) - 12%),transparent var(--fr,-20%));-webkit-mask-image:var(--f);mask-image:var(--f)}.gpb-lift{pointer-events:none}.gpb-skip .gpb-bg,.gpb-skip canvas{opacity:0}.gpb-gone{opacity:0;transition:opacity .4s}@keyframes gpbSafe{to{opacity:0;visibility:hidden;pointer-events:none}}</style>
+  <!-- The burgundy hero loads behind the first-visit flower fall. -->
+  <link rel="preload" as="image" href="assets/posters/rug-burgundy-phone.webp" media="(max-width: 760px)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/posters/rug-burgundy-desktop.webp" media="(min-width: 760.01px)" fetchpriority="high">
+  <style>
+    #gpBurst { display: none; }
+    html.gpb-on:not(.gpb-revealing) { overflow: hidden; }
+    .gpb-on #gpBurst {
+      display: block; position: fixed; inset: 0; z-index: 10000;
+      overflow: hidden; background: white; cursor: pointer; isolation: isolate;
+    }
+    #gpBurst canvas { display: block; width: 100%; height: 100%; }
+    .gpb-on.gpb-revealing #gpBurst { background: transparent; pointer-events: none; }
+  </style>
+  <script>
+    (() => {
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      if (document.hidden || motion.matches || navigator.connection?.saveData ||
+          !window.WebGL2RenderingContext || (location.hash && location.hash !== '#top')) return;
+      const replay = new URLSearchParams(location.search).get('intro') === 'replay';
+      try {
+        if (!replay && sessionStorage.getItem('gpBurst')) return;
+        sessionStorage.setItem('gpBurst', '1');
+      } catch { if (!replay) return; }
+
+      const root = document.documentElement;
+      const image = new Image();
+      const deadlineAt = performance.now() + 3200;
+      const deadline = setTimeout(finish, 3200);
+      function finish() {
+        if (!window.golabiiOpening) return;
+        clearTimeout(deadline);
+        window.removeEventListener('pagehide', finish);
+        window.removeEventListener('keydown', onKey);
+        document.removeEventListener('visibilitychange', onVisibility);
+        document.removeEventListener('pointerdown', onPointer, true);
+        motion.removeEventListener?.('change', onMotion);
+        root.classList.remove('gpb-on', 'gpb-revealing');
+        document.getElementById('gpBurst')?.remove();
+        delete window.golabiiOpening;
+        window.dispatchEvent(new Event('golabii:bloomed'));
+      }
+      function onVisibility() { if (document.hidden) finish(); }
+      function onMotion(event) { if (event.matches) finish(); }
+      function onKey(event) { if (['Escape', 'Enter', ' ', 'Tab'].includes(event.key)) finish(); }
+      function onPointer(event) { if (event.target.closest?.('#gpBurst')) finish(); }
+
+      window.golabiiOpening = { image, finish, deadlineAt };
+      root.classList.add('gpb-on');
+      window.addEventListener('pagehide', finish);
+      window.addEventListener('keydown', onKey);
+      document.addEventListener('visibilitychange', onVisibility);
+      document.addEventListener('pointerdown', onPointer, true);
+      motion.addEventListener?.('change', onMotion);
+      image.decoding = 'async';
+      image.src = 'assets/saffron-parade/flora.webp';
+      const script = document.createElement('script');
+      script.src = 'saffron-burst.js?v=20261203-canopy1';
+      script.onerror = finish;
+      document.head.append(script);
+    })();
+  </script>
   <title>Golabii — Saffron Floral Elixir</title>
   <meta name="description" content="Golabii is a saffron-forward floral beverage crafted with rose, cardamom and botanicals. Small-batch. Non-profit mission." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23D4A84B'/></svg>">
@@ -36,10 +93,7 @@
 
 </head>
 <body>
-<!-- Golabii loader -->
-<div id="gpBurst" aria-hidden="true" data-atlas="assets/saffron-parade/flora.webp"><div class="gpb-bg"><i class="gpb-red"></i></div></div>
-<script src="saffron-burst.js?v=20261203" async></script>
-<script>/* the flowers lift once the rug has drawn its first frame */document.addEventListener('DOMContentLoaded',function(){var h=document.querySelector('.scene-host[data-scene="rug"]');function go(){if(window.__golabiiReady)return;window.__golabiiReady=1;dispatchEvent(new Event('golabii:ready'))}if(!h)return go();h.addEventListener('scene:ready',go,{once:true});if(window.GolabiiScenes&&GolabiiScenes.state('rug')==='live')go()});</script>
+  <div id="gpBurst" aria-hidden="true"></div>
   <!-- Navigation -->
   <nav class="main-nav">
     <div class="nav-bubble">
