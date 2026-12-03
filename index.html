@@ -3,6 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Golabii loader: white, then a fall of roses and saffron crocus (once per session) -->
+  <link rel="preload" as="image" href="assets/saffron-parade/flora.webp" fetchpriority="high">
+  <script>(function(d){try{if(!sessionStorage.getItem('gpBurst')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.hidden&&window.WebGL2RenderingContext){d.classList.add('gpb-on','gpb-lock');d.setAttribute('data-gpb-wait','');setTimeout(function(){d.classList.remove('gpb-lock')},11000)}}catch(e){}})(document.documentElement)</script>
+  <style id="gpBurstCss">#gpBurst{display:none}.gpb-on #gpBurst{display:block;position:fixed;inset:0;z-index:10000;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:gpbSafe .5s ease 11s forwards}html.gpb-lock{overflow:hidden}#gpBurst canvas{transition:opacity .35s ease}.gpb-bg{position:absolute;inset:0;background:#fff;--m:linear-gradient(to bottom,transparent calc(var(--rv,-20%) - 14%),#000 var(--rv,-20%));-webkit-mask-image:var(--m);mask-image:var(--m);transition:opacity .35s ease}.gpb-red{position:absolute;inset:0;background:linear-gradient(#2a0910 0,#2a0910 8%,#6a0f1e 18%,#a5142b 38%,#a10f28 62%,#980c26 84%,#4a0915 100%);--f:linear-gradient(to bottom,#000 calc(var(--fr,-20%) - 12%),transparent var(--fr,-20%));-webkit-mask-image:var(--f);mask-image:var(--f)}.gpb-lift{pointer-events:none}.gpb-skip .gpb-bg,.gpb-skip canvas{opacity:0}.gpb-gone{opacity:0;transition:opacity .4s}@keyframes gpbSafe{to{opacity:0;visibility:hidden;pointer-events:none}}</style>
   <title>Golabii — Saffron Floral Elixir</title>
   <meta name="description" content="Golabii is a saffron-forward floral beverage crafted with rose, cardamom and botanicals. Small-batch. Non-profit mission." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23D4A84B'/></svg>">
@@ -29,6 +33,10 @@
 
 </head>
 <body>
+<!-- Golabii loader -->
+<div id="gpBurst" aria-hidden="true" data-atlas="assets/saffron-parade/flora.webp"><div class="gpb-bg"><i class="gpb-red"></i></div></div>
+<script src="saffron-burst.js?v=20261203" async></script>
+<script>/* the flowers lift once the rug has drawn its first frame */document.addEventListener('DOMContentLoaded',function(){var h=document.querySelector('.scene-host[data-scene="rug"]');function go(){if(window.__golabiiReady)return;window.__golabiiReady=1;dispatchEvent(new Event('golabii:ready'))}if(!h)return go();h.addEventListener('scene:ready',go,{once:true});if(window.GolabiiScenes&&GolabiiScenes.state('rug')==='live')go()});</script>
   <!-- Navigation -->
   <nav class="main-nav">
     <div class="nav-bubble">
