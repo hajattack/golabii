@@ -105,6 +105,7 @@
   }
   const vertexSource = `#version 300 es
     precision highp float;
+    precision highp int;
     layout(location=0) in vec2 corner;
     layout(location=1) in vec4 placement;
     layout(location=2) in vec4 atlasCell;
@@ -138,6 +139,7 @@
 
   const fragmentSource = `#version 300 es
     precision highp float;
+    precision highp int;
     uniform sampler2D atlas;
     uniform vec3 rose[9];
     in vec2 uv, uvNext, local;
