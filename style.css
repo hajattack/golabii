@@ -43,6 +43,7 @@ body {
   color: var(--near-black);
   line-height: 1.7;
   overflow-x: hidden;
+  overflow-x: clip;   /* clips like hidden without becoming a scroll box, so sticky sections still pin */
 }
 
 a, button, input, [role="button"] {

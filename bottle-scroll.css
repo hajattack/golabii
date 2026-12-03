@@ -1,0 +1,52 @@
+/* The floral bottle: it peeks in cropped at the left edge, and scrolling slides it to the middle in front of the name,
+   then the workshops appear on either side. Placement comes from scenes/bottle-scroll/placement.js. */
+.bottle-scroll {
+  position: relative;
+  height: 280vh;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #44131d;
+}
+
+.bs-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 40%, #fff 0%, #fff 46%, #f6f3ef 78%, #ede7e1 100%);
+}
+
+.bs-blk {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x, .5) * 100%);
+  top: calc(var(--y, .5) * 100%);
+  transform: translate(-50%, -50%);
+  font-size: calc(var(--s, 2) * 1vw);
+  white-space: nowrap;
+  margin: 0;
+}
+
+.bs-head { text-align: right; }
+.bs-head h2 { margin: 0; font: italic 600 1em/0.9 "Cormorant Garamond", Georgia, serif; letter-spacing: -0.02em; color: #44131d; }
+.bs-head p { margin: 0.32em 0.1em 0 0; font: italic 500 0.19em/1.15 "Cormorant Garamond", Georgia, serif; color: #6b2633; }
+
+.bs-list { padding: 0; list-style: none; font: italic 500 1em/1.5 "Cormorant Garamond", Georgia, serif; color: #4f1724; }
+.bs-list li { position: relative; opacity: 0; }
+.bs-list li::before { content: ""; position: absolute; top: 0.62em; width: 0.32em; height: 0.32em; background: #b8893a; transform: rotate(45deg); }
+.bs-left { text-align: right; }
+.bs-left li { padding-right: 0.95em; }
+.bs-left li::before { right: 0.1em; }
+.bs-right { text-align: left; }
+.bs-right li { padding-left: 0.95em; }
+.bs-right li::before { left: 0.1em; }
+
+.bottle-scroll .scene-host { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.bottle-scroll .scene-poster img { object-position: left center; }
+.bottle-scroll.is-moving .scene-host:not(.is-live) > .scene-poster { visibility: hidden; }
+#bottleScene { display: block; width: 100%; height: 100%; border: 0; background: transparent; }
+
+/* without the script the lists simply show */
+.no-bs .bs-list li { opacity: 1; }

@@ -14,9 +14,9 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261203" />
   <link rel="stylesheet" href="scenes.css?v=floral-20261117" />
   <link rel="stylesheet" href="courtyard.css?v=20261001" />
   <link rel="stylesheet" href="saffron-map.css?v=20261118" />
@@ -24,10 +24,13 @@
   <link rel="stylesheet" href="sunken-atelier.css?v=20261118" />
   <link rel="stylesheet" href="scene-manager.css?v=20261128" />
   <link rel="stylesheet" href="glass-pill.css?v=20261129d" />
+  <link rel="stylesheet" href="bottle-scroll.css?v=20261203" />
   <script src="scene-manager.js?v=20261128" defer></script>
   <script src="scenes.js?v=20261129-rug" defer></script>
   <script src="glass-pill.js?v=20261129b" defer></script>
   <script src="saffron-parade.js?v=20261129" defer></script>
+  <script src="scenes/bottle-scroll/placement.js?v=20261203" defer></script>
+  <script src="bottle-scroll.js?v=20261203" defer></script>
   <noscript><style>.reveal-up{opacity:1;transform:none}.scene-host>iframe{visibility:hidden}</style></noscript>
   
 
@@ -67,6 +70,34 @@
       </div>
       <p id="rugInstructions" class="rug-instructions">Hold the rug and pull. Choose a color to explore both scenes.</p>
       <noscript><p class="rug-instructions"><a href="scenes/rug-yellow.html">Explore the saffron yellow rug</a></p></noscript>
+    </section>
+
+    <!-- ===== THE FLORAL BOTTLE: cropped at the left edge, scrolled out to the middle in front of the name ===== -->
+    <section class="bottle-scroll" id="bottle" aria-labelledby="bsTitle">
+      <div class="bs-stage">
+        <div class="bs-blk bs-head"><h2 id="bsTitle">Golabii</h2><p>King's royalty for the people</p></div>
+        <ul class="bs-blk bs-list bs-left" aria-label="Golabii workshops and events">
+          <li>Fun events</li>
+          <li>Carpet making</li>
+          <li>Glass making</li>
+          <li>Flower bouquet making</li>
+          <li>Cooking classes with saffron</li>
+        </ul>
+        <ul class="bs-blk bs-list bs-right" aria-label="More Golabii gatherings">
+          <li>Rose water distilling</li>
+          <li>Persian calligraphy nights</li>
+          <li>Mosaic tile painting</li>
+          <li>Perfume blending</li>
+          <li>Tea and poetry evenings</li>
+        </ul>
+        <div class="scene-host" data-scene="bottle-scroll" aria-hidden="true">
+          <picture class="scene-poster">
+            <source media="(orientation: portrait)" srcset="assets/posters/bottle-scroll-phone.webp">
+            <img src="assets/posters/bottle-scroll-desktop.webp" alt="" decoding="async">
+          </picture>
+          <iframe id="bottleScene" data-src="scenes/bottle-scroll/index.html?v=20261203" title="The engraved Golabii floral bottle, turning slowly" tabindex="-1"></iframe>
+        </div>
+      </div>
     </section>
 
     <!-- ===== GOLDEN FLORAL IMAGE + INGREDIENTS ===== -->
