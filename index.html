@@ -3,65 +3,37 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <!-- The burgundy hero loads behind the first-visit flower fall. -->
+  <!-- Original rose and saffron cascade, once per session. -->
   <link rel="preload" as="image" href="assets/posters/rug-burgundy-phone.webp" media="(max-width: 760px)" fetchpriority="high">
   <link rel="preload" as="image" href="assets/posters/rug-burgundy-desktop.webp" media="(min-width: 760.01px)" fetchpriority="high">
-  <style>
+  <style id="gpBurstCss">
     #gpBurst { display: none; }
-    html.gpb-on:not(.gpb-revealing) { overflow: hidden; }
-    .gpb-on #gpBurst {
-      display: block; position: fixed; inset: 0; z-index: 10000;
-      overflow: hidden; background: white; cursor: pointer; isolation: isolate;
-    }
-    #gpBurst canvas { display: block; width: 100%; height: 100%; }
-    .gpb-on.gpb-revealing #gpBurst { background: transparent; pointer-events: none; }
+    .gpb-on #gpBurst { display: block; position: fixed; inset: 0; z-index: 10000; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    html.gpb-lock { overflow: hidden; }
+    .gpb-bg { position: absolute; inset: 0; background: #fff; transition: opacity .36s cubic-bezier(.45,0,.35,1); }
+    .gpb-lift { pointer-events: none; }
+    .gpb-lift .gpb-bg, .gpb-skip .gpb-bg, .gpb-skip canvas { opacity: 0; }
+    #gpBurst canvas { transition: opacity .35s ease; }
+    .gpb-gone { opacity: 0; pointer-events: none; transition: opacity .4s; }
   </style>
   <script>
     (() => {
-      const motion = matchMedia('(prefers-reduced-motion: reduce)');
-      if (document.hidden || motion.matches || navigator.connection?.saveData ||
-          !window.WebGL2RenderingContext || (location.hash && location.hash !== '#top')) return;
+      if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches ||
+          navigator.connection?.saveData || !window.WebGL2RenderingContext ||
+          (location.hash && location.hash !== '#top')) return;
       const replay = new URLSearchParams(location.search).get('intro') === 'replay';
-      try {
-        if (!replay && sessionStorage.getItem('gpBurst')) return;
-        sessionStorage.setItem('gpBurst', '1');
-      } catch { if (!replay) return; }
-
+      try { if (!replay && sessionStorage.getItem('gpBurst')) return; }
+      catch { if (!replay) return; }
       const root = document.documentElement;
-      const image = new Image();
-      const deadlineAt = performance.now() + 3200;
-      const deadline = setTimeout(finish, 3200);
-      function finish() {
-        if (!window.golabiiOpening) return;
-        clearTimeout(deadline);
-        window.removeEventListener('pagehide', finish);
-        window.removeEventListener('keydown', onKey);
-        document.removeEventListener('visibilitychange', onVisibility);
-        document.removeEventListener('pointerdown', onPointer, true);
-        motion.removeEventListener?.('change', onMotion);
-        root.classList.remove('gpb-on', 'gpb-revealing');
-        document.getElementById('gpBurst')?.remove();
-        delete window.golabiiOpening;
-        window.dispatchEvent(new Event('golabii:bloomed'));
-      }
-      function onVisibility() { if (document.hidden) finish(); }
-      function onMotion(event) { if (event.matches) finish(); }
-      function onKey(event) { if (['Escape', 'Enter', ' ', 'Tab'].includes(event.key)) finish(); }
-      function onPointer(event) { if (event.target.closest?.('#gpBurst')) finish(); }
-
-      window.golabiiOpening = { image, finish, deadlineAt };
-      root.classList.add('gpb-on');
-      window.addEventListener('pagehide', finish);
-      window.addEventListener('keydown', onKey);
-      document.addEventListener('visibilitychange', onVisibility);
-      document.addEventListener('pointerdown', onPointer, true);
-      motion.addEventListener?.('change', onMotion);
-      image.decoding = 'async';
-      image.src = 'assets/saffron-parade/flora.webp';
-      const script = document.createElement('script');
-      script.src = 'saffron-burst.js?v=20261203-canopy2';
-      script.onerror = finish;
-      document.head.append(script);
+      root.classList.add('gpb-on', 'gpb-lock');
+      const atlas = document.createElement('link');
+      atlas.rel = 'preload'; atlas.as = 'image'; atlas.href = 'assets/saffron-parade/flora.webp';
+      document.head.append(atlas);
+      const deadline = setTimeout(() => {
+        root.classList.remove('gpb-on', 'gpb-lock');
+        window.dispatchEvent(new Event('golabii:opening-expired'));
+      }, 7000);
+      window.addEventListener('golabii:bloomed', () => clearTimeout(deadline), { once: true });
     })();
   </script>
   <title>Golabii — Saffron Floral Elixir</title>
@@ -93,7 +65,15 @@
 
 </head>
 <body>
-  <div id="gpBurst" aria-hidden="true"></div>
+  <div id="gpBurst" aria-hidden="true" data-atlas="assets/saffron-parade/flora.webp"><div class="gpb-bg"></div></div>
+  <script>
+    if (document.documentElement.classList.contains('gpb-on')) {
+      const opening = document.createElement('script');
+      opening.src = 'saffron-burst.js?v=original-fall-20261204';
+      opening.onerror = () => document.documentElement.classList.remove('gpb-on', 'gpb-lock');
+      document.head.append(opening);
+    }
+  </script>
   <!-- Navigation -->
   <nav class="main-nav">
     <div class="nav-bubble">
