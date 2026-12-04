@@ -177,33 +177,25 @@
 .loader-art { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .loader-art { display: block; object-fit: cover; }
 #skipOpening { position: absolute; z-index: 2; right: 24px; bottom: 24px; min-height: 44px; padding: 10px 20px; border-radius: 99px; border: 1px solid #fff5; background: #401022b8; color: #fff4e9; font: 500 13px var(--font-body); }
-.rug-experience { background: #290910; color: #f0dfc3; padding-top: 88px; transition: background 200ms, color 200ms; }
-.rug-experience[data-rug="yellow"] { background: #ecd483; color: #5b1725; }
-.rug-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 12px 32px 10px; }
-.rug-choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.rug-choices button, #replayOpening { min-height: 44px; padding: 11px 18px; border: 1px solid currentColor; border-radius: 99px; background: transparent; color: inherit; font: 500 12px var(--font-body); }
-.rug-choices button { display: flex; align-items: center; gap: 9px; opacity: .65; }
-.rug-choices button[aria-pressed="true"] { opacity: 1; box-shadow: inset 0 0 0 1px currentColor; }
-.rug-swatch { width: 13px; height: 13px; border: 1px solid #fff6; border-radius: 50%; }
-.rug-swatch.burgundy { background: #74152a; }
-.rug-swatch.yellow { background: #efd17c; border-color: #755023; }
-#replayOpening { border: 0; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
-#rugScene { display: block; border: 0; width: 100%; height: clamp(640px, 80svh, 850px); }
+.rug-experience { background: #401522; color: #f9e6c9; }
+#rugScene { display: block; border: 0; width: 100%; height: clamp(450px, 100svh, 1100px); }
+.main-nav { pointer-events: none; }
+.main-nav a { pointer-events: auto; }
 .rug-instructions { text-align: center; padding: 8px 24px 24px; font: 400 12px/1.6 var(--font-body); opacity: .78; }
 .rug-instructions a { color: inherit; }
 button:focus-visible, a:focus-visible, .main-nav a:focus-visible { outline: 2px solid #e9bc64 !important; outline-offset: 4px; }
 .main-nav { animation-delay: 0s; }
 @media(max-width:700px) {
-  .rug-toolbar { padding: 6px 18px 10px; flex-wrap: wrap; gap: 4px; }
-  .rug-choices button { padding: 10px 13px; }
-  #rugScene { height: 640px; }
-  .rug-experience { padding-top: 76px; }
   .spatial-waitlist { height: 86svh; min-height: 680px; }
   .spatial-copy { left: 22px; right: 22px; bottom: max(78px, calc(env(safe-area-inset-bottom) + 62px)); }
   .spatial-title { font-size: clamp(3.1rem, 15vw, 4.5rem); }
   .spatial-subtitle { margin-top: 16px; }
   .spatial-actions { align-items: flex-start; flex-direction: column; }
   .spatial-hint { bottom: 24px; }
+}
+@media (max-width: 900px) {
+  .rug-experience { padding-top: var(--nav-height); }
+  #rugScene { height: max(430px, calc(100svh - var(--nav-height))); }
 }
 @media(prefers-reduced-motion:reduce) {
   .page-loader, .rug-experience { transition: none; }

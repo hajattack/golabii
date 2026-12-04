@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <!-- Original rose and saffron cascade, once per session. -->
-  <link rel="preload" as="image" href="assets/posters/rug-burgundy-phone.webp" media="(max-width: 760px)" fetchpriority="high">
-  <link rel="preload" as="image" href="assets/posters/rug-burgundy-desktop.webp" media="(min-width: 760.01px)" fetchpriority="high">
+  <link rel="preload" as="image" href="scenes/opera/covered-phone.webp" media="(max-width: 620px)" fetchpriority="high">
+  <link rel="preload" as="image" href="scenes/opera/covered-desktop.webp" media="(min-width: 620.01px)" fetchpriority="high">
   <style id="gpBurstCss">
     #gpBurst { display: none; }
     .gpb-on #gpBurst { display: block; position: fixed; inset: 0; z-index: 10000; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -46,7 +46,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:wght@300;400;500;600;700&family=Gloock&display=swap" rel="stylesheet">
   
   <link rel="stylesheet" href="style.css?v=20261203" />
-  <link rel="stylesheet" href="scenes.css?v=floral-20261117" />
+  <link rel="stylesheet" href="scenes.css?v=opera-20261204" />
   <link rel="stylesheet" href="courtyard.css?v=20261001" />
   <link rel="stylesheet" href="saffron-map.css?v=20261118" />
   <link rel="stylesheet" href="secret-pour.css?v=20261118" />
@@ -88,22 +88,15 @@
 
   <main id="top">
 
-    <section id="intro" class="rug-experience" data-rug="burgundy" aria-label="Golabii interactive rug study">
-      <div class="rug-toolbar">
-        <div class="rug-choices" role="group" aria-label="Choose your rug scene">
-          <button type="button" data-rug-choice="burgundy" aria-pressed="true"><span class="rug-swatch burgundy"></span>Burgundy velvet</button>
-          <button type="button" data-rug-choice="yellow" aria-pressed="false"><span class="rug-swatch yellow"></span>Saffron yellow</button>
-        </div>
-      </div>
+    <section id="intro" class="rug-experience" data-rug="burgundy" aria-label="Golabii bottle reveal">
       <div class="scene-host" data-scene="rug">
         <picture class="scene-poster" aria-hidden="true">
-          <source media="(max-width: 760px)" srcset="assets/posters/rug-burgundy-phone.webp">
-          <img src="assets/posters/rug-burgundy-desktop.webp" alt="" fetchpriority="high">
+          <source media="(max-width: 620px)" srcset="scenes/opera/covered-phone.webp">
+          <img src="scenes/opera/covered-desktop.webp" alt="" fetchpriority="high">
         </picture>
-        <iframe id="rugScene" data-src="scenes/rug-burgundy.html" title="Burgundy velvet rug — drag to uncover the bottle" aria-describedby="rugInstructions"></iframe>
+        <iframe id="rugScene" data-src="scenes/rug-burgundy.html?v=opera-20261204" title="Opera velvet — uncover the Golabii bottle"></iframe>
       </div>
-      <p id="rugInstructions" class="rug-instructions">Hold the rug and pull. Choose a color to explore both scenes.</p>
-      <noscript><p class="rug-instructions"><a href="scenes/rug-yellow.html">Explore the saffron yellow rug</a></p></noscript>
+      <noscript><p class="rug-instructions">The Golabii bottle beneath a Persian rug in a red velvet theatre.</p></noscript>
     </section>
 
     <!-- ===== THE FLORAL BOTTLE: cropped at the left edge, scrolled out to the middle in front of the name ===== -->

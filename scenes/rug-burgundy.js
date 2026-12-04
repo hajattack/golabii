@@ -1,26 +1,63 @@
-(async () => {
+// The original interactive Persian rug, re-fitted to the French square Lava v5.
+(() => {
   'use strict';
-  const root=document.getElementById('golabii-burgundy-velvet');
-  if(!root||root.dataset.initialized)return;root.dataset.initialized='true';
-  const $=s=>root.querySelector(s),stage=$('.gr-stage'),mount=$('.gr-canvas'),hint=$('.gr-hint');
-  // Lossless binary packaging preserves the complete rug and sharper bottle maps.
-  function toBase64(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s);}
-  let bottleData,rugData,envelope,settled;
-  try{
-    const response=await fetch('rug-model.bin');
-    if(!response.ok)throw new Error('Rug asset unavailable');
-    const buffer=await response.arrayBuffer();
-    const bytes=new Uint8Array(buffer),length=new DataView(buffer).getUint32(0,true),data=JSON.parse(new TextDecoder().decode(bytes.subarray(4,4+length)));
-    ({bottleData,rugData,envelope}=data);let offset=4+length;
-    const parts=data.lengths.map(n=>{const part=bytes.slice(offset,offset+n);offset+=n;return part;});
-    ['positions','uv','indices','texture','normal','roughness'].forEach((key,i)=>{bottleData[key]=(i<3?'':'data:image/webp;base64,')+toBase64(parts[i]);});
-    rugData.albedo='data:image/webp;base64,'+toBase64(parts[6]);
-    envelope.radii=Float32Array.from(new Uint16Array(parts[7].buffer),v=>v/100000);
-    settled=Float32Array.from(new Int16Array(parts[8].buffer),v=>v/10000);
-  }catch(error){$('.gr-flat').hidden=false;$('.gr-loading').textContent='The interactive rug is unavailable. Please refresh to try again.';stage.disabled=true;$('.gr-redrape').disabled=true;$('.gr-rotate').disabled=true;return;}
-  // Remove the pedestal from both the visible scene and the collision surface.
-  const oldBase=envelope.base;envelope.base=0;
-  for(let i=1;i<settled.length;i+=3)settled[i]=Math.max(.025,settled[i]-oldBase);
+  const root = document.getElementById('golabii-burgundy-velvet');
+  if (!root || root.dataset.initialized) return;
+  root.dataset.initialized = 'true';
+  const $ = selector => root.querySelector(selector);
+  const stage = $('.gr-stage');
+  const mount = $('.gr-canvas');
+  const hint = $('.gr-hint');
+  const revealButton = $('.gr-reveal');
+  const redrapeButton = $('.gr-redrape');
+  const turnButton = $('.gr-rotate');
+  for (const control of [revealButton, redrapeButton, turnButton]) control.disabled = true;
+  const asset = file => new URL(file, assetRoot).href;
+  const assetRoot = new URL('./opera/', document.currentScript.src || location.href);
+  let abandoned = false;
+  function signalReady() {
+    if (parent !== window && location.origin !== 'null') parent.postMessage({type:'rug-ready'}, location.origin);
+  }
+  function setAction(redrape) {
+    const previous = document.activeElement;
+    root.dataset.canRedrape = String(redrape);
+    const next = redrape ? redrapeButton : revealButton;
+    if ((previous === redrapeButton || previous === revealButton) && previous !== next) {
+      next.focus({preventScroll:true});
+    }
+  }
+  function fallback(error) {
+    if (abandoned) return;
+    abandoned = true;
+    if (error) console.warn('Golabii scene unavailable.', error);
+    mount.hidden = true;
+    $('.gr-flat').hidden = true;
+    $('.gr-loading').hidden = true;
+    $('.gr-grip').hidden = true;
+    stage.disabled = true;
+    turnButton.disabled = true;
+    turnButton.hidden = true;
+    revealButton.disabled = false;
+    redrapeButton.disabled = false;
+    root.dataset.fallback = 'true';
+    root.dataset.moving = 'false';
+    root.dataset.turning = 'false';
+    const poster = $('.gr-poster'), source = poster.querySelector('source'), image = poster.querySelector('img');
+    function present(revealed) {
+      const name = revealed ? 'revealed' : 'covered';
+      source.srcset = asset(name+'-phone.webp');
+      image.src = asset(name+'-desktop.webp');
+      image.alt = revealed ? 'Golabii Lava Bottle with the Persian silk drawn aside' : 'Persian silk draped over the Golabii Lava Bottle';
+      root.dataset.revealed = String(revealed);
+      hint.textContent = revealed ? 'Bottle revealed' : 'Bottle covered';
+      setAction(revealed);
+    }
+    revealButton.addEventListener('click', () => present(true));
+    redrapeButton.addEventListener('click', () => present(false));
+    present(root.dataset.revealed==='true');
+    signalReady();
+  }
+
   function createClothPhysics(envelope, initial, options={}) {
   const segments=44, side=segments+1, count=side*side, size=5.65;
   const position=new Float32Array(count*3), previous=new Float32Array(count*3), inverseMass=new Float32Array(count).fill(1);
@@ -69,16 +106,17 @@
   }
   function selfContact(){
     const cell=.075,minD=.048,grid=new Map();
+    const hash=(x,y,z)=>(x+256)*1048576+(y+256)*1024+(z+256);
     for(let k=0;k<count;k++){
       const o=k*3,ix=Math.floor(position[o]/cell),iy=Math.floor(position[o+1]/cell),iz=Math.floor(position[o+2]/cell);
       for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++){
-        const bucket=grid.get((ix+dx)+','+(iy+dy)+','+(iz+dz));if(!bucket)continue;
+        const bucket=grid.get(hash(ix+dx,iy+dy,iz+dz));if(!bucket)continue;
         for(const other of bucket){if(Math.abs(other%side-k%side)<3&&Math.abs(Math.floor(other/side)-Math.floor(k/side))<3)continue;
           const a=other*3,vx=position[o]-position[a],vy=position[o+1]-position[a+1],vz=position[o+2]-position[a+2],d2=vx*vx+vy*vy+vz*vz;
           if(d2<minD*minD&&d2>1e-10){const d=Math.sqrt(d2),sum=inverseMass[k]+inverseMass[other];if(!sum)continue;const f=(minD-d)/(d*sum)*.65,wa=inverseMass[k]*f,wb=inverseMass[other]*f;position[o]+=vx*wa;position[o+1]+=vy*wa;position[o+2]+=vz*wa;position[a]-=vx*wb;position[a+1]-=vy*wb;position[a+2]-=vz*wb;}
         }
       }
-      const key=ix+','+iy+','+iz;if(!grid.has(key))grid.set(key,[]);grid.get(key).push(k);
+      const key=hash(ix,iy,iz);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(k);
     }
   }
   function pin(){if(!handle)return;for(const g of grabbed){const o=g.k*3;position[o]=handle[0]+g.offset[0];position[o+1]=handle[1]+g.offset[1];position[o+2]=handle[2]+g.offset[2];}}
@@ -134,63 +172,75 @@
   return {segments,side,count,size,rest,position,previous,step,grab,move,release,reset,saveRest,radius,hasGrab:()=>!!handle,handle:()=>handle};
 }
 
-  function fallback(){const img=$('.gr-flat');img.src=rugData.albedo;img.hidden=false;$('.gr-loading').hidden=true;root.dataset.fallback='true';hint.textContent='3D unavailable · showing the rug flat';stage.disabled=true;$('.gr-redrape').disabled=true;$('.gr-rotate').disabled=true;$('.gr-title').hidden=true;}
-  if(typeof THREE==='undefined'){fallback();return;}
-  const T=THREE,v3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const state={ready:false,visible:true,simulating:!reduced,drag:null,turning:!reduced,turnSpeed:0,turnDelay:0};
-  $('.gr-rotate').textContent=state.turning?'Pause rotation':'Rotate';
-  let renderer;
-  try{renderer=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});}catch(error){fallback();return;}
-  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();mount.hidden=true;});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-  renderer.setClearColor(0x290910);renderer.domElement.setAttribute('aria-hidden','true');mount.appendChild(renderer.domElement);
-  const scene=new T.Scene();scene.background=new T.Color(0x290910);scene.fog=new T.Fog(0x290910,12,32);
-  const camera=new T.PerspectiveCamera(35,1,.1,60);
-  const physical=createClothPhysics(envelope,settled,{grabSpeed:3.6,grabIterations:12,releaseDamping:.18,minGrabHeight:.025,flatFloor:true});
-  // The bottle, both fabric faces, binding and fringe share one rotating frame.
-  // Physics stays in this local frame, so rotation cannot fling the fabric.
-  const exhibit=new T.Group();exhibit.name='bottle-and-rug';scene.add(exhibit);
-  scene.add(new T.HemisphereLight(0xffe9c7,0x624742,1.45));
-  const key=new T.DirectionalLight(0xffe7c2,3.3);key.position.set(-3.8,7.0,5.3);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.camera.left=-5;key.shadow.camera.right=5;key.shadow.camera.top=6;key.shadow.camera.bottom=-4;key.shadow.camera.near=.5;key.shadow.camera.far=24;key.shadow.bias=-.00012;key.shadow.normalBias=.013;key.shadow.radius=3;scene.add(key);
-  const fill=new T.DirectionalLight(0xe0e6ed,.95);fill.position.set(5,3,2);scene.add(fill);
-  const rim=new T.DirectionalLight(0xffc27e,2.5);rim.position.set(1.8,5.8,-4.5);scene.add(rim);
-  const studio=new T.Scene();studio.background=new T.Color(0x4b3932);
-  for(const p of [[-3,4,4,2,7,0xffe6c1,3],[4,2,-2,1.5,6,0xffdab0,2],[0,7,0,6,4,0xffffff,1.7]]){const m=new T.Mesh(new T.PlaneGeometry(p[3],p[4]),new T.MeshBasicMaterial({color:new T.Color(p[5]).multiplyScalar(p[6]),side:T.DoubleSide}));m.position.set(p[0],p[1],p[2]);m.lookAt(0,1,0);studio.add(m);}
-  const pmrem=new T.PMREMGenerator(renderer),environment=pmrem.fromScene(studio,.08);scene.environment=environment.texture;pmrem.dispose();studio.traverse(o=>{o.geometry?.dispose();o.material?.dispose();});
-  // Fine unpatterned velvet pile: diffuse burgundy, soft grazing sheen, no motif.
-  const pileSize=128,pileBytes=new Uint8Array(pileSize*pileSize*4);
-  for(let y=0;y<pileSize;y++)for(let x=0;x<pileSize;x++){const i=(y*pileSize+x)*4,a=Math.sin(x*127.1+y*311.7)*43758.5453,b=Math.sin(x*269.5+y*183.3)*43758.5453;pileBytes[i]=128+Math.round(((a-Math.floor(a))-.5)*8);pileBytes[i+1]=128+Math.round(((b-Math.floor(b))-.5)*15);pileBytes[i+2]=255;pileBytes[i+3]=255;}
-  const pile=new T.DataTexture(pileBytes,pileSize,pileSize,T.RGBAFormat);pile.wrapS=pile.wrapT=T.RepeatWrapping;pile.repeat.set(180,180);pile.generateMipmaps=true;pile.minFilter=T.LinearMipmapLinearFilter;pile.magFilter=T.LinearFilter;pile.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());pile.needsUpdate=true;
-  const floorMat=new T.MeshPhysicalMaterial({color:0x4c0c1b,roughness:.96,metalness:0,sheen:1,sheenColor:0x963049,sheenRoughness:.82,specularIntensity:.22,envMapIntensity:.45,normalMap:pile,normalScale:new T.Vector2(.4,.4)});
-  const floor=new T.Mesh(new T.PlaneGeometry(120,120),floorMat);floor.name='burgundy-velvet-floor';floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-  function decode(b,Type){const str=atob(b),bytes=new Uint8Array(str.length);for(let i=0;i<str.length;i++)bytes[i]=str.charCodeAt(i);return new Type(bytes.buffer);}
-  function texture(src,color=false){const tex=new T.Texture();tex.flipY=false;tex.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());if(color)tex.colorSpace=T.SRGBColorSpace;const img=new Image();img.onload=()=>{tex.image=img;tex.needsUpdate=true;if(state.ready)draw();};img.src=src;return tex;}
-  const bottleGeo=new T.BufferGeometry();bottleGeo.setAttribute('position',new T.BufferAttribute(Float32Array.from(decode(bottleData.positions,Int16Array),v=>v/bottleData.positionScale),3));bottleGeo.setAttribute('uv',new T.BufferAttribute(Float32Array.from(decode(bottleData.uv,Uint16Array),v=>v/65535),2));bottleGeo.setIndex(new T.BufferAttribute(decode(bottleData.indices,Uint16Array),1));bottleGeo.computeVertexNormals();
-  // Keep normals continuous across duplicated vertices at texture-island seams.
-  const bp=bottleGeo.attributes.position,bn=bottleGeo.attributes.normal,normalGroups=new Map(),normalKeys=[];
-  for(let i=0;i<bp.count;i++){const key=[bp.getX(i),bp.getY(i),bp.getZ(i)].map(v=>Math.round(v*bottleData.positionScale)).join(',');normalKeys.push(key);if(!normalGroups.has(key))normalGroups.set(key,v3());normalGroups.get(key).add(v3(bn.getX(i),bn.getY(i),bn.getZ(i)));}
-  for(const value of normalGroups.values())value.normalize();for(let i=0;i<bp.count;i++){const n=normalGroups.get(normalKeys[i]);bn.setXYZ(i,n.x,n.y,n.z);}bn.needsUpdate=true;
-  // GLTFLoader flips the normal-map Y axis when deriving tangents from UVs.
-  // Maps remain opaque, base color is sRGB, and material data stays linear.
-  const bottleMat=new T.MeshStandardMaterial({map:texture(bottleData.texture,true),normalMap:texture(bottleData.normal),roughnessMap:texture(bottleData.roughness),roughness:1,metalness:1,normalScale:new T.Vector2(.65,-.65),envMapIntensity:.82,fog:false});bottleMat.metalnessMap=bottleMat.roughnessMap;
-  bottleGeo.computeBoundingBox();const bottle=new T.Mesh(bottleGeo,bottleMat);bottle.scale.setScalar(2.4);bottle.position.y=-bottleGeo.boundingBox.min.y*2.4;bottle.castShadow=true;bottle.receiveShadow=true;exhibit.add(bottle);
-  const rugMat=new T.MeshPhysicalMaterial({color:0x851c29,roughness:.48,metalness:.03,sheen:1,sheenColor:0xffd7aa,sheenRoughness:.46,anisotropy:.78,anisotropyRotation:Math.PI/2,clearcoat:0,side:T.FrontSide,envMapIntensity:.82,specularIntensity:.8});
-  const reverseMat=new T.MeshPhysicalMaterial({color:0x9b7358,roughness:.84,metalness:.01,sheen:.4,sheenColor:0xe8c392,sheenRoughness:.7,side:T.BackSide});
-  // The artwork is a single complete rug, never a repeated wallpaper tile.
-  const rugImage=new Image();rugImage.onload=()=>{
-    if(!root.isConnected)return;
-    const albedo=new T.Texture(rugImage);albedo.flipY=false;albedo.colorSpace=T.SRGBColorSpace;albedo.anisotropy=Math.min(16,renderer.capabilities.getMaxAnisotropy());albedo.needsUpdate=true;
-    rugMat.color.set(0xffffff);rugMat.map=albedo;reverseMat.map=albedo;
-    const c=document.createElement('canvas'),w=rugImage.width,h=rugImage.height;c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(rugImage,0,0);const pixels=ctx.getImageData(0,0,w,h).data;
-    const height=new Float32Array(w*h),normal=new Uint8Array(w*h*4),orm=new Uint8Array(w*h*4);
-    // Color-selective physical material maps: matte crimson pile, lustrous gold brocade.
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x,o=k*4,r=pixels[o],g=pixels[o+1],b=pixels[o+2],gold=Math.max(0,Math.min(1,(g-r*.34)/58))*Math.max(0,Math.min(1,(r-65)/100));const hash=Math.sin(x*12.9898+y*78.233)*43758.5453,noise=hash-Math.floor(hash),weave=.017*Math.sin(x*Math.PI*.5)+.023*Math.sin(y*Math.PI*.5+.32*Math.sin(x*Math.PI*.5));height[k]=gold*.085+weave+(noise-.5)*.018;orm[o]=255;orm[o+1]=Math.round(255*(.48-gold*.19+(noise-.5)*.035));orm[o+2]=Math.round(255*(.018+gold*.60));orm[o+3]=255;}
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=y*w+x,o=k*4,dx=height[y*w+Math.min(w-1,x+1)]-height[y*w+Math.max(0,x-1)],dy=height[Math.min(h-1,y+1)*w+x]-height[Math.max(0,y-1)*w+x],z=1/Math.sqrt(dx*dx*5.76+dy*dy*5.76+1);normal[o]=Math.round(127.5*(1-dx*2.4*z));normal[o+1]=Math.round(127.5*(1+dy*2.4*z));normal[o+2]=Math.round(127.5*(1+z));normal[o+3]=255;}
-    function dataTexture(bytes){const tex=new T.DataTexture(bytes,w,h,T.RGBAFormat);tex.flipY=false;tex.generateMipmaps=true;tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter;tex.anisotropy=albedo.anisotropy;tex.needsUpdate=true;return tex;}
-    rugMat.normalMap=dataTexture(normal);rugMat.normalScale=new T.Vector2(.72,.72);rugMat.roughnessMap=dataTexture(orm);rugMat.metalnessMap=rugMat.roughnessMap;rugMat.roughness=1;rugMat.metalness=1;rugMat.needsUpdate=true;reverseMat.needsUpdate=true;
-    state.ready=true;root.dataset.loaded='true';parent.postMessage({type:'rug-ready'},location.origin);$('.gr-loading').hidden=true;draw();
-  };rugImage.onerror=fallback;
+
+
+  async function initialize() {
+    const T = window.THREE;
+    if (!T || !window.GolabiiOperaStage || !window.GolabiiVessel) throw new Error('Scene modules are missing');
+    const v3 = (x=0,y=0,z=0) => new T.Vector3(x,y,z);
+    const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+    const small = matchMedia('(max-width: 720px), (pointer: coarse)').matches;
+    let reduced = motionQuery.matches;
+    const state = {
+      ready:false, visible:true, drag:null, turning:!reduced, turnSpeed:0, turnDelay:0,
+      simulating:false, settle:0, motion:null, phase:0, clock:0
+    };
+    const renderer = new T.WebGLRenderer({antialias:true, alpha:false, powerPreference:'high-performance'});
+    renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); fallback(); });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.45 : 1.65));
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+    mount.appendChild(renderer.domElement);
+    const scene = new T.Scene();
+    const atelier = window.GolabiiOperaStage.create(T, renderer, scene);
+    const camera = new T.PerspectiveCamera(31, 1, .08, 80);
+    const exhibit = new T.Group();
+    exhibit.name = 'Persian silk';
+    const bottleDisplay = new T.Group();
+    bottleDisplay.name = 'Lava v5';
+    scene.add(exhibit, bottleDisplay);
+    const vertexComponents = 45 * 45 * 3;
+    const quantization = 4500;
+    const sequenceRequest = fetch(asset('silk-motion.bin')).then(async response => {
+      if (!response.ok) throw new Error('Silk poses could not load');
+      const poses = new Int16Array(await response.arrayBuffer());
+      if (poses.length % vertexComponents || poses.length < vertexComponents * 2) {
+        throw new Error('Silk pose file is incomplete');
+      }
+      return poses;
+    });
+    const loader = new T.TextureLoader();
+    const [vessel, sequence, albedo, normalMap, maskMap] = await Promise.all([
+      window.GolabiiVessel.load(T), sequenceRequest,
+      loader.loadAsync(asset('silk.webp')), loader.loadAsync(asset('silk-normal.webp')),
+      loader.loadAsync(asset('silk-orm.webp'))
+    ]);
+    if (abandoned) return;
+    bottleDisplay.add(vessel.group);
+    const envelope = vessel.envelope;
+    const settled = Float32Array.from(sequence.subarray(0, vertexComponents), q => q / quantization);
+    const frameCount = sequence.length / vertexComponents;
+    const physical = createClothPhysics(envelope, settled, {
+      grabSpeed:3.6, grabIterations:10, releaseDamping:.18, minGrabHeight:.025, flatFloor:true
+    });
+    for (const texture of [albedo, normalMap, maskMap]) {
+      texture.flipY = false;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    }
+    albedo.colorSpace = T.SRGBColorSpace;
+    const rugMat = new T.MeshPhysicalMaterial({
+      map:albedo, normalMap, normalScale:new T.Vector2(.72,.72), roughnessMap:maskMap, metalnessMap:maskMap,
+      roughness:1, metalness:1, sheen:.83, sheenColor:0xf4c69a, sheenRoughness:.64,
+      anisotropy:.55, anisotropyRotation:Math.PI/2, side:T.FrontSide, envMapIntensity:.77, specularIntensity:.68
+    });
+    const reverseMat = new T.MeshPhysicalMaterial({
+      map:albedo, color:0xa27a63, roughness:.87, metalness:.01,
+      sheen:.35, sheenColor:0xdfb79a, sheenRoughness:.72, side:T.BackSide
+    });
   const seg=physical.segments*2,side=seg+1,p=new Float32Array(side*side*3),backP=new Float32Array(p.length),uv=new Float32Array(side*side*2),index=[];
   for(let j=0;j<=seg;j++)for(let i=0;i<=seg;i++){const k=j*side+i;uv[k*2]=i/seg;uv[k*2+1]=j/seg;if(j<seg&&i<seg)index.push(k,k+side,k+1,k+1,k+side,k+side+1);}
   const frontGeo=new T.BufferGeometry();frontGeo.setAttribute('position',new T.BufferAttribute(p,3).setUsage(T.DynamicDrawUsage));frontGeo.setAttribute('uv',new T.BufferAttribute(uv,2));frontGeo.setIndex(index);
@@ -212,7 +262,7 @@
   }
     // Silk warp fringes: small gravity-driven chains anchored to the rug's two ends.
   function makeFringe(parent=scene){
-    const bundles=112,ends=2,nodes=6,strands=3,sides=4,total=bundles*ends,spacing=.032;
+    const bundles=small?56:82,ends=2,nodes=6,strands=2,sides=4,total=bundles*ends,spacing=.032;
     const pos=new Float32Array(total*nodes*3),prev=new Float32Array(pos.length),seed=new Float32Array(total),rootPoint=new T.Vector3(),innerPoint=new T.Vector3();
     const dummyA=new T.Vector3(),dummyB=new T.Vector3(),tangent=new T.Vector3(),normal=new T.Vector3(),binormal=new T.Vector3(),vertical=new T.Vector3(0,1,0);
     const verts=new Float32Array(total*strands*nodes*sides*3),normals=new Float32Array(verts.length),colors=new Float32Array(verts.length),indices=[];
@@ -242,39 +292,274 @@
     reset();update();return {step,update,reset};
   }
 
-  updateRug();const fringe=makeFringe(exhibit);
-  function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const narrow=w<560,azimuth=.26,polar=1.17,radius=narrow?11.0:8.5;const target=v3(narrow?0:-.25,narrow?1.15:1.12,0);camera.position.set(target.x+radius*Math.sin(polar)*Math.sin(azimuth),target.y+radius*Math.cos(polar),target.z+radius*Math.sin(polar)*Math.cos(azimuth));camera.lookAt(target);camera.updateProjectionMatrix();camera.updateMatrixWorld();draw();}
-  function draw(){if(!root.isConnected)return;renderer.render(scene,camera);const grip=$('.gr-grip');grip.hidden=!state.drag;if(state.drag&&physical.handle()){const h=physical.handle(),point=exhibit.localToWorld(v3(h[0],h[1],h[2]).sub(state.drag.offset)).project(camera);grip.style.transform=`translate(${(point.x*.5+.5)*stage.clientWidth}px,${(-point.y*.5+.5)*stage.clientHeight}px)`;}}
-  function redrape(){endGrab();physical.reset();updateRug();fringe.reset();fringe.update();state.simulating=!reduced;state.turnDelay=.75;state.turnSpeed=0;hint.textContent='Hold a point and drag';draw();}
+
+    updateRug();
+    const fringe = makeFringe(exhibit);
+    let hostVisible = true, raf = 0, last = 0, debt = 0, disposed = false;
+    const shortestAngle = (from,to) => Math.atan2(Math.sin(to-from), Math.cos(to-from));
+    const smooth = n => n*n*(3-2*n);
+    const clamp = n => Math.max(0,Math.min(1,n));
+    function turnState() {
+      root.dataset.turning = String(state.turning);
+      turnButton.textContent = state.turning ? 'Pause rotation' : 'Rotate';
+      turnButton.setAttribute('aria-label', turnButton.textContent);
+      turnButton.setAttribute('aria-pressed', String(state.turning));
+    }
+    function applyPose(phase) {
+      const scaled = clamp(phase)*(frameCount-1), lo = Math.floor(scaled);
+      const a = lo*vertexComponents, b = Math.min(lo+1,frameCount-1)*vertexComponents;
+      const blend = scaled-lo, pos = physical.position;
+      for (let c=0; c<vertexComponents; c++) {
+        pos[c] = (sequence[a+c]+(sequence[b+c]-sequence[a+c])*blend)/quantization;
+      }
+    }
+    function refreshFabric(resetFringe=false) {
+      updateRug();
+      if (resetFringe) fringe.reset();
+      fringe.update();
+    }
+    function finishMotion(target) {
+      state.phase = target;
+      applyPose(target);
+      physical.previous.set(physical.position);
+      state.simulating=false;
+      state.motion=null;
+      state.turnDelay=.2;
+      state.turnSpeed=0;
+      root.dataset.revealed=String(target===1);
+      setAction(target===1);
+      root.dataset.moving='false';
+      if (target===0) bottleDisplay.rotation.y=exhibit.rotation.y;
+      hint.textContent = target===1 ? 'Bottle revealed' : 'Drag the silk';
+      refreshFabric(true);
+      draw();
+    }
+    function startMotion(target) {
+      if (!state.ready || abandoned) return;
+      const wasManual=state.simulating || (!state.motion && root.dataset.canRedrape==='true' && state.phase===0);
+      endGrab();
+      const from=state.phase;
+      const difference=new Float32Array(physical.position);
+      applyPose(from);
+      for (let k=0;k<difference.length;k++) difference[k]-=physical.position[k];
+      const fromAngle=exhibit.rotation.y;
+      const targetAngle=target===1 ? fromAngle+shortestAngle(fromAngle,0)
+        : fromAngle+shortestAngle(fromAngle,bottleDisplay.rotation.y);
+      state.motion={target,from,elapsed:0,duration:Math.max(wasManual?.95:.28,2.8*Math.abs(target-from)),difference,fromAngle,targetAngle};
+      state.simulating=false;
+      state.turnSpeed=0;
+      setAction(target===1 || from>0 || wasManual);
+      root.dataset.revealed='false';
+      root.dataset.moving='true';
+      hint.textContent=target===1 ? 'Drawing back the silk' : 'Redraping the silk';
+      if (reduced) {
+        exhibit.rotation.y=targetAngle;
+        finishMotion(target);
+      } else { tickMotion(0); wake(); }
+    }
+    function tickMotion(dt) {
+      const motion=state.motion;
+      if (!motion) return;
+      motion.elapsed+=dt;
+      const t=clamp(motion.elapsed/motion.duration), eased=smooth(t);
+      state.phase=motion.from+(motion.target-motion.from)*t;
+      exhibit.rotation.y=motion.fromAngle+(motion.targetAngle-motion.fromAngle)*eased;
+      if (t>=1) {finishMotion(motion.target);return;}
+      applyPose(state.phase);
+      const offset=1-smooth(clamp(motion.elapsed/Math.min(.95,motion.duration)));
+      if (offset>0) for (let k=0;k<physical.position.length;k++) physical.position[k]+=motion.difference[k]*offset;
+      // Fringes follow the recorded fabric anchors under their own gravity.
+      for (let i=0;i<2;i++) fringe.step(Math.min(.025,dt*.5));
+      refreshFabric();
+    }
+    function resize() {
+      const w=stage.clientWidth,h=stage.clientHeight;
+      if (!w||!h) return;
+      renderer.setSize(w,h,false);
+      camera.aspect=w/h;
+      const narrow=w/h<.88, azimuth=.21, elevation=.135;
+      const radius=narrow?8.8:7.45, target=v3(narrow?-.02:-.12,narrow?1.2:1.12,0);
+      camera.position.set(
+        target.x+radius*Math.cos(elevation)*Math.sin(azimuth),
+        target.y+radius*Math.sin(elevation),
+        target.z+radius*Math.cos(elevation)*Math.cos(azimuth)
+      );
+      camera.lookAt(target);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      if (state.ready) draw();
+    }
+    function draw() {
+      if (abandoned||!root.isConnected) return;
+      renderer.render(scene,camera);
+      const grip=$('.gr-grip');
+      grip.hidden=!state.drag;
+      if (state.drag&&physical.handle()) {
+        const h=physical.handle(),point=exhibit.localToWorld(v3(...h).sub(state.drag.offset)).project(camera);
+        grip.style.transform=`translate(${(point.x*.5+.5)*stage.clientWidth}px,${(-point.y*.5+.5)*stage.clientHeight}px)`;
+      }
+    }
   const raycaster=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(),hit=v3();
   function ray(e){exhibit.updateMatrixWorld(true);const r=stage.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);}
   function beginGrab(worldPoint,id){const point=exhibit.worldToLocal(worldPoint.clone());let nearest=0,distance=Infinity;for(let i=0;i<physical.count;i++){const k=i*3,d=(physical.position[k]-point.x)**2+(physical.position[k+1]-point.y)**2+(physical.position[k+2]-point.z)**2;if(d<distance){distance=d;nearest=i;}}
-    physical.grab(nearest);const offset=v3(...physical.handle()).sub(point);state.drag={id,offset,target:v3(...physical.handle())};plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(v3()),worldPoint);state.simulating=true;state.turnSpeed=0;stage.setAttribute('aria-pressed','true');hint.textContent='Holding · rotation paused';draw();
+    physical.grab(nearest);const offset=v3(...physical.handle()).sub(point);state.motion=null;setAction(true);state.drag={id,offset,target:v3(...physical.handle())};plane.setFromNormalAndCoplanarPoint(camera.getWorldDirection(v3()),worldPoint);state.simulating=true;state.turnSpeed=0;stage.setAttribute('aria-pressed','true');hint.textContent='Holding the silk';wake();draw();
   }
-  function endGrab(){const d=state.drag;if(!d)return;state.drag=null;physical.release();state.turnDelay=.75;stage.setAttribute('aria-pressed','false');if(typeof d.id==='number'&&stage.hasPointerCapture(d.id))stage.releasePointerCapture(d.id);hint.textContent='Hold a point and drag';draw();}
-  stage.addEventListener('pointerdown',e=>{if(!state.ready||state.drag||e.button!==0)return;ray(e);const hits=raycaster.intersectObjects([front,back],false);if(!hits.length)return;e.preventDefault();beginGrab(hits[0].point,e.pointerId);stage.setPointerCapture(e.pointerId);});
+  function endGrab(){const d=state.drag;if(!d)return;state.drag=null;physical.release();state.turnDelay=.75;stage.setAttribute('aria-pressed','false');if(typeof d.id==='number'&&stage.hasPointerCapture(d.id))stage.releasePointerCapture(d.id);hint.textContent='Drag the silk';state.settle=2.1;wake();draw();}
+  stage.addEventListener('pointerdown',e=>{if(abandoned||!state.ready||state.drag||state.motion||e.button!==0)return;ray(e);const hits=raycaster.intersectObjects([front,back],false);if(!hits.length)return;e.preventDefault();beginGrab(hits[0].point,e.pointerId);stage.setPointerCapture(e.pointerId);});
   stage.addEventListener('pointermove',e=>{const d=state.drag;if(!d||d.id!==e.pointerId)return;e.preventDefault();ray(e);if(raycaster.ray.intersectPlane(plane,hit)){d.target.copy(exhibit.worldToLocal(hit)).add(d.offset);physical.move(d.target.toArray());}});
   function release(e){if(state.drag?.id===e.pointerId)endGrab();}
   stage.addEventListener('pointerup',release);stage.addEventListener('pointercancel',release);stage.addEventListener('lostpointercapture',release);stage.addEventListener('contextmenu',e=>e.preventDefault());
   // A tap never starts choreography, snaps the rug back, or changes the camera.
   stage.addEventListener('click',e=>e.preventDefault());
-  stage.addEventListener('keydown',e=>{if(!state.ready)return;if(e.key==='Escape'){e.preventDefault();endGrab();return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.repeat)return;if(state.drag?.id==='keyboard')endGrab();else if(!state.drag){const k=(28*physical.side+22)*3;beginGrab(exhibit.localToWorld(v3(physical.position[k],physical.position[k+1],physical.position[k+2])),'keyboard');}return;}
+  stage.addEventListener('keydown',e=>{if(abandoned||!state.ready||state.motion)return;if(e.key==='Escape'){e.preventDefault();endGrab();return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();if(e.repeat)return;if(state.drag?.id==='keyboard')endGrab();else if(!state.drag){const k=(28*physical.side+22)*3;beginGrab(exhibit.localToWorld(v3(physical.position[k],physical.position[k+1],physical.position[k+2])),'keyboard');}return;}
     const d=state.drag;if(d?.id!=='keyboard'||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const inverse=exhibit.getWorldQuaternion(new T.Quaternion()).invert(),right=v3(1,0,0).applyQuaternion(camera.quaternion).applyQuaternion(inverse),up=v3(0,1,0).applyQuaternion(camera.quaternion).applyQuaternion(inverse),amount=e.shiftKey?.16:.075;d.target.addScaledVector(e.key==='ArrowLeft'||e.key==='ArrowRight'?right:up,e.key==='ArrowLeft'||e.key==='ArrowDown'?-amount:amount);physical.move(d.target.toArray());
   });
   stage.addEventListener('blur',()=>{if(state.drag?.id==='keyboard')endGrab();});
-  $('.gr-redrape').addEventListener('click',()=>{if(state.ready)redrape();});
-  $('.gr-rotate').addEventListener('click',()=>{if(!state.ready)return;state.turning=!state.turning;if(!state.turning)state.turnSpeed=0;$('.gr-rotate').textContent=state.turning?'Pause rotation':'Rotate';});
-  let hostVisible=true;window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='scene-visibility'){hostVisible=!!e.data.visible;if(!hostVisible)endGrab();}});
-  const onBlur=()=>endGrab(),onHidden=()=>{if(document.hidden)endGrab();};window.addEventListener('blur',onBlur);document.addEventListener('visibilitychange',onHidden);
-  const observer=new ResizeObserver(resize);observer.observe(stage);const visibility=new IntersectionObserver(entries=>{state.visible=entries[0].isIntersecting;if(!state.visible)endGrab();},{threshold:.01});visibility.observe(root);
-  let last=0,debt=0,disposed=false;
-  function dispose(){if(disposed)return;disposed=true;observer.disconnect();visibility.disconnect();window.removeEventListener('blur',onBlur);document.removeEventListener('visibilitychange',onHidden);scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material]){for(const key of ['map','normalMap','roughnessMap','metalnessMap'])m[key]?.dispose();m.dispose();}}});environment.dispose();renderer.dispose();}
-  function frame(now){if(!root.isConnected){dispose();return;}requestAnimationFrame(frame);if(!state.ready||!state.visible||!hostVisible||document.hidden){last=now;debt=0;return;}if(now-last<14)return;const dt=Math.min(.05,(now-last)/1000||.016);last=now;
-    let changed=false;
-    if(state.simulating&&(!reduced||state.drag)){debt+=dt;let count=0;while(debt>=1/90&&count<5){physical.step(1/90,0);fringe.step(1/90);debt-=1/90;count++;}if(count===5)debt=0;updateRug();fringe.update();changed=true;}
-    if(!state.drag){state.turnDelay=Math.max(0,state.turnDelay-dt);if(state.turning&&state.turnDelay===0){state.turnSpeed+=(.20-state.turnSpeed)*(1-Math.exp(-2.5*dt));exhibit.rotation.y=(exhibit.rotation.y+state.turnSpeed*dt)%(Math.PI*2);changed=true;}}
-    if(changed)draw();
+    // On touch screens, a finger on the carpet owns the gesture in both axes.
+    // A finger on the surrounding stage keeps the host page's normal vertical scroll.
+    stage.addEventListener('touchstart', event => {
+      if (abandoned || !state.ready || state.motion || !event.cancelable || event.touches.length!==1) return;
+      const touch=event.changedTouches[0], id='touch:'+touch.identifier;
+      if (state.drag && typeof state.drag.id==='number') {
+        event.preventDefault();
+        state.drag.id=id;
+        return;
+      }
+      if (state.drag) return;
+      ray(touch);
+      const hits=raycaster.intersectObjects([front,back],false);
+      if (!hits.length) return;
+      event.preventDefault();
+      beginGrab(hits[0].point,id);
+    }, {passive:false});
+    stage.addEventListener('touchmove', event => {
+      const drag=state.drag;
+      if (abandoned || !drag || typeof drag.id!=='string' || !drag.id.startsWith('touch:')) return;
+      const touch=Array.from(event.changedTouches).find(item=>'touch:'+item.identifier===drag.id);
+      if (!touch) return;
+      if (event.cancelable) event.preventDefault();
+      ray(touch);
+      if (raycaster.ray.intersectPlane(plane,hit)) {
+        drag.target.copy(exhibit.worldToLocal(hit)).add(drag.offset);
+        physical.move(drag.target.toArray());
+      }
+    }, {passive:false});
+    const finishTouch=event=>{
+      if (Array.from(event.changedTouches).some(touch=>'touch:'+touch.identifier===state.drag?.id)) endGrab();
+    };
+    stage.addEventListener('touchend',finishTouch);
+    stage.addEventListener('touchcancel',finishTouch);
+    revealButton.addEventListener('click',()=>startMotion(1));
+    redrapeButton.addEventListener('click',()=>startMotion(0));
+    turnButton.addEventListener('click',()=>{
+      if (!state.ready || abandoned) return;
+      state.turning=!state.turning;
+      state.turnSpeed=0;
+      turnState();
+      wake();
+    });
+    function allowed() {
+      return !abandoned&&!disposed&&state.ready&&state.visible&&hostVisible&&!document.hidden;
+    }
+    function wake() {
+      if (!raf&&allowed()) {
+        last=performance.now();
+        raf=requestAnimationFrame(frame);
+      }
+    }
+    function syncVisibility() {
+      if (allowed()) { wake();return; }
+      endGrab();
+      cancelAnimationFrame(raf);
+      raf=0;last=0;debt=0;
+    }
+    function onHost(event) {
+      if(event.source!==parent||event.origin!==location.origin||event.data?.type!=='scene-visibility')return;
+      hostVisible=!!event.data.visible;
+      syncVisibility();
+    }
+    function onMotionChange() {
+      if (abandoned) return;
+      reduced=motionQuery.matches;
+      state.turning=!reduced;
+      turnState();
+      if(reduced&&state.motion) finishMotion(state.motion.target);
+      wake();
+    }
+    window.addEventListener('message',onHost);
+    window.addEventListener('blur',endGrab);
+    document.addEventListener('visibilitychange',syncVisibility);
+    motionQuery.addEventListener('change',onMotionChange);
+    const observer=new ResizeObserver(resize);
+    observer.observe(stage);
+    const visibility=new IntersectionObserver(entries=>{
+      state.visible=entries[0].isIntersecting;
+      syncVisibility();
+    },{threshold:.01});
+    visibility.observe(root);
+    function dispose() {
+      if(disposed)return;
+      disposed=true;
+      cancelAnimationFrame(raf);
+      observer.disconnect();visibility.disconnect();
+      window.removeEventListener('message',onHost);
+      window.removeEventListener('blur',endGrab);
+      document.removeEventListener('visibilitychange',syncVisibility);
+      motionQuery.removeEventListener('change',onMotionChange);
+      vessel.dispose?.(); atelier?.dispose?.();
+      for(const texture of [albedo,normalMap,maskMap]) texture.dispose();
+      exhibit.traverse(object=>{object.geometry?.dispose();object.material?.dispose();});
+      renderer.dispose();
+    }
+    window.addEventListener('pagehide',event=>{if(!event.persisted)dispose();});
+    window.addEventListener('pageshow',syncVisibility);
+    function frame(now) {
+      raf=0;
+      if(!root.isConnected){dispose();return;}
+      if(!allowed())return;
+      const delta=now-last;
+      if(delta>=1000/40-.5) {
+        const dt=Math.min(.07,delta/1000);
+        last=now;
+        if(state.motion) tickMotion(dt);
+        else if(state.simulating) {
+          // A short, bounded live solve keeps touch responsive and lets the fabric
+          // settle after release. A settled rug needs no further solver work.
+          debt+=Math.min(.033,dt);
+          let steps=0;
+          while(debt>=1/75&&steps<3) {physical.step(1/75);fringe.step(1/75);debt-=1/75;steps++;}
+          refreshFabric();
+          if(!state.drag) {
+            state.settle-=dt;
+            if(state.settle<=0){state.simulating=false;physical.previous.set(physical.position);debt=0;}
+          }
+        }
+        if(!state.drag&&!state.motion) {
+          state.turnDelay=Math.max(0,state.turnDelay-dt);
+          if(state.turning&&state.turnDelay===0) {
+            state.turnSpeed+=(.125-state.turnSpeed)*(1-Math.exp(-2.2*dt));
+            bottleDisplay.rotation.y=(bottleDisplay.rotation.y+state.turnSpeed*dt)%(2*Math.PI);
+            if(state.phase<.001)exhibit.rotation.y=bottleDisplay.rotation.y;
+          }
+        }
+        if(state.turning)state.clock+=dt;
+        vessel.update?.(state.clock);
+        draw();
+      }
+      if(state.turning||state.drag||state.motion||state.simulating) raf=requestAnimationFrame(frame);
+    }
+    root.dataset.canRedrape='false';
+    root.dataset.revealed='false';
+    root.dataset.moving='false';
+    revealButton.disabled=false;redrapeButton.disabled=false;turnButton.disabled=false;
+    turnState();
+    vessel.update?.(0);
+    state.ready=true;
+    resize();
+    root.dataset.loaded='true';
+    $('.gr-loading').hidden=true;
+    signalReady();
+    wake();
   }
-  resize();rugImage.src=rugData.albedo;requestAnimationFrame(frame);
+  initialize().catch(fallback);
 })();
-
