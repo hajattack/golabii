@@ -11,9 +11,9 @@ The home page holds seven 3D scenes in iframes, two videos and a WebGL garden at
 
 The browser prioritizes the responsive rug poster. On a visible visit at the top of the page, `scenes.js` starts the rug immediately. Section links still use the scene manager's normal queue. The navigation and color controls are available immediately.
 
-On the first visit of a session, a low-priority 15 KB WebP supplies the roses, crocuses and petals. The browser animates groups of flowers over the poster using transforms and opacity. The rain accepts no input. It fades out when the rug reports its first frame or after 850 ms, whichever comes first. The fade takes 260 ms. Any scroll, keypress or tap clears it immediately.
+Every visit or reload at the top of the homepage plays one pass of roses, crocuses and petals. A single low-priority 15 KB WebP supplies the flowers. The animation starts once the artwork has decoded and the page is visible. It lasts about 1.7 seconds, including a 380 ms fade. The rug loads independently, so a cached rug cannot cut the animation short.
 
-The opening is skipped for reduced motion, data saver, hidden pages, section links and artwork that takes longer than 240 ms to decode. Use `?intro=replay` to bypass the session check. The separate Join Waitlist effect fetches its full atlas and creates a WebGL canvas only on hover, keyboard focus or touch.
+The browser moves groups of flowers using transforms and opacity. The rain accepts no input. Scrolling down, pressing a key or tapping clears it, including during the download. Reduced motion, data saver and links to sections below the rug skip the opening. The separate Join Waitlist effect fetches its full atlas and creates a WebGL canvas only on hover, keyboard focus or touch.
 
 ## 3. Only the scenes around the visitor are alive
 

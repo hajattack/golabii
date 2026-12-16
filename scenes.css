@@ -224,6 +224,7 @@ button:focus-visible, a:focus-visible, .main-nav a:focus-visible { outline: 2px 
   position: absolute;
   aspect-ratio: 1;
 }
+#gpBurst > div { top: 0; }
 #gpBurst i {
   background-image: var(--flowers);
   background-size: 400% 300%;
