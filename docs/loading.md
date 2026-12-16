@@ -20,7 +20,7 @@ The opening is skipped for reduced motion, data saver, hidden pages, section lin
 `scene-manager.js` owns every scene iframe. Each sits in a `.scene-host` on top of a still poster (`assets/posters/<name>-desktop.webp` and `-phone.webp`).
 
 - A scene loads when it is within one screen, one at a time, nearest first (scenes ahead of the scroll direction before scenes behind).
-- It fades in over its poster when it posts `{ type: 'golabii-scene-ready' }` to the parent (the rug posts `rug-ready`). Without a signal it is shown 4 s after its document loads.
+- It fades in over its poster when it posts `{ type: 'golabii-scene-ready' }` to the parent. The rug swaps in immediately on `rug-ready` so the two sets of lettering never overlap. Without a signal the scene is shown 4 s after its document loads.
 - It is released (WebGL contexts lost, iframe replaced) when it is more than 2 screens away, 1.5 on phones. `data-keep` / `data-keep-small` on the host override this; the courtyard uses 3 / 2.5 because it takes longest to rebuild.
 - At most 3 scenes are alive at once, 2 on phones. When a scene needs room, the least valuable off-screen one gives way.
 

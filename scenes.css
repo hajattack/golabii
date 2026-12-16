@@ -188,7 +188,8 @@
 .rug-swatch.burgundy { background: #74152a; }
 .rug-swatch.yellow { background: #efd17c; border-color: #755023; }
 #replayOpening { border: 0; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
-#rugScene { display: block; border: 0; width: 100%; height: clamp(640px, 80svh, 850px); transition-duration: 140ms; }
+/* Both the poster and the live rug contain text. Swap them on the first frame to avoid double lettering. */
+#rugScene { display: block; border: 0; width: 100%; height: clamp(640px, 80svh, 850px); transition: none; }
 .rug-instructions { text-align: center; padding: 8px 24px 24px; font: 400 12px/1.6 var(--font-body); opacity: .78; }
 .rug-instructions a { color: inherit; }
 button:focus-visible, a:focus-visible, .main-nav a:focus-visible { outline: 2px solid #e9bc64 !important; outline-offset: 4px; }
