@@ -188,7 +188,7 @@
 .rug-swatch.burgundy { background: #74152a; }
 .rug-swatch.yellow { background: #efd17c; border-color: #755023; }
 #replayOpening { border: 0; padding-inline: 4px; text-decoration: underline; text-underline-offset: 4px; }
-#rugScene { display: block; border: 0; width: 100%; height: clamp(640px, 80svh, 850px); }
+#rugScene { display: block; border: 0; width: 100%; height: clamp(640px, 80svh, 850px); transition-duration: 140ms; }
 .rug-instructions { text-align: center; padding: 8px 24px 24px; font: 400 12px/1.6 var(--font-body); opacity: .78; }
 .rug-instructions a { color: inherit; }
 button:focus-visible, a:focus-visible, .main-nav a:focus-visible { outline: 2px solid #e9bc64 !important; outline-offset: 4px; }
@@ -210,3 +210,23 @@ button:focus-visible, a:focus-visible, .main-nav a:focus-visible { outline: 2px 
   .spatial-hint { display: none; }
 }
 
+/* The opening is decorative. All input goes straight to the page. */
+#gpBurst {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+#gpBurst > div, #gpBurst i {
+  position: absolute;
+  aspect-ratio: 1;
+}
+#gpBurst i {
+  background-image: var(--flowers);
+  background-size: 400% 300%;
+}
+@media (prefers-reduced-motion: reduce) {
+  #gpBurst { display: none; }
+}

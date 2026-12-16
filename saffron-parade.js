@@ -3,8 +3,8 @@
    Hover the Join Waitlist glass (or tap it on a phone) and a parade bursts
    out of it: saffron crocus heads with their crimson threads, roses,
    petals, loose saffron threads and gold leaf, all lit by the glass.
-   One WebGL2 canvas over the page, built quietly after the page has
-   loaded; it only draws while something is in the air, then sleeps.
+   One WebGL2 canvas over the page, built on the first hover, focus or tap.
+   It only draws while something is in the air, then sleeps.
    No parade under prefers-reduced-motion or without WebGL2.
 
    <a class="gp gp--cta" href="waitlist.html" data-saffron-parade="assets/saffron-parade/flora.webp">…</a>
@@ -326,12 +326,11 @@ function emit(dt) {
 
 /* ---------- pointer wind: sweep through the petals ---------- */
 const ptr = { x: 0, y: 0, vx: 0, vy: 0, t: 0, on: false };
-addEventListener('pointermove', e => {
-  if (!running) return;
+function pointerWind(e) {
   const x = (e.clientX - VW / 2) / 100, y = -(e.clientY - VH / 2) / 100, now = performance.now() / 1000, dt = Math.max(0.008, now - ptr.t);
   if (ptr.on && dt < 0.2) { ptr.vx += ((x - ptr.x) / dt - ptr.vx) * 0.45; ptr.vy += ((y - ptr.y) / dt - ptr.vy) * 0.45; }
   ptr.x = x; ptr.y = y; ptr.t = now; ptr.on = true;
-}, { passive: true });
+}
 
 function step(dt) {
   const t = simT, D = camD;
@@ -455,10 +454,13 @@ function frame(now) {
 }
 function wake() {
   if (!ready || running) return;
+  addEventListener('pointermove', pointerWind, { passive: true });
   running = true; quietFor = 0; measure(); sizeCanvas(); cv.style.display = 'block';
   last = performance.now(); raf = requestAnimationFrame(frame);
 }
 function sleep() {
+  removeEventListener('pointermove', pointerWind);
+  ptr.on = false; ptr.vx = ptr.vy = 0;
   running = false; if (raf) cancelAnimationFrame(raf); raf = 0;
   if (cv) { cv.style.display = 'none'; }
 }
@@ -498,10 +500,6 @@ btn.addEventListener('click', e => {
     setTimeout(() => { location.href = href; }, Math.max(0, 900 - since));
   }
 });
-
-// build it quietly once the page has settled, so the first hover is instant
-const idle = window.requestIdleCallback || (f => setTimeout(f, 1200));
-addEventListener('load', () => setTimeout(() => { if (!reduceQ.matches) idle(() => boot(), { timeout: 4000 }); }, 2500));
 
 // for the design page and automated checks
 window.GolabiiParade = {
