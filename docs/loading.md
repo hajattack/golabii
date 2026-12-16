@@ -1,6 +1,6 @@
 # How the home page loads
 
-The home page holds five 3D scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
+The home page holds seven 3D scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
 
 ## 1. Nothing below the fold is fetched early
 
