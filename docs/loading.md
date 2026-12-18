@@ -32,13 +32,13 @@ Most released scenes restart when the visitor returns. Pure Distillate remembers
 
 ### Pure Distillate
 
-The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The page picks the landscape or portrait pair of silent 7.5-second loops. Each has a matching WebP fallback. Both views start at 35% speed to show full bouquets when the glass lifts. Then the clear film plays at normal speed through bloom, fall and a quick return to flower.
+The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The page picks the landscape or portrait pair of silent 7.5-second loops. Each has a matching WebP fallback. The demonstration takes 2.05 seconds and the mist lifts over 0.74 seconds. Both films start at 57.5% speed so the glass clears at full bloom. An early swipe advances the flowers during the lift. Then the clear film plays at normal speed through bloom, fall and a quick return to flower.
 
-Selecting a bouquet pauses the overview and loads only that flower’s 7.5-second portrait. The previous and next controls switch the notes and the film together. Pause and enlarge work on the same video, so changing the size keeps its place. Escape closes the enlarged view first, then the notes. Closing the notes releases the portrait and resumes the overview if it was playing. The player pauses out of view. Reduced motion and data saver show the portrait still until the visitor chooses play.
+On return visits and when opening a portrait, playback starts 43 frames into the loop to bring the fall forward by about 1.8 seconds. Selecting a bouquet pauses the overview and loads only that flower’s 7.5-second portrait. The previous and next controls switch the notes and the film together. Pause and enlarge work on the same video, so changing the size keeps its place. Escape closes the enlarged view first, then the notes. Closing the notes releases the portrait and resumes the overview if it was playing. The player pauses out of view. Reduced motion and data saver show the portrait still until the visitor chooses play.
 
 On the homepage the glass clears after the example swipe. Visitors can also drag sideways, tap the glass or use C. The replay arrow or R restores the mist. Vertical swipes scroll the page. Reduced motion starts on a still of all four bouquets in full bloom.
 
-`Names.webp` contains one column per bouquet in display order. `Rise.webp` contains the invitation. Each has eight stages of raised type and a ninth for extra height on hover or keyboard focus. `invitation.js` positions the lettering and touch areas together.
+`Names.webp` contains one column per bouquet in display order. `Rise.webp` contains the invitation. Both use nine heights of ruby relief. The surface rises, presses briefly past its resting height and settles. Hover and keyboard focus lift it again. `invitation.js` positions the English and Persian names midway between the stems and the bottom of the visible section, including when the film is cropped. The touch areas follow the labels.
 
 ### Petals, Water and Bloom
 

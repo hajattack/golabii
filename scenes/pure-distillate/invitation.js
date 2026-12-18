@@ -1,5 +1,5 @@
 'use strict';
-// Each transparent tile includes its own bevel, side walls and projected shadow.
+// A tile is one height of the moulded floor, including its rounded foot and cast shadow.
 // Eight stages raise the face. The last one gives it extra height on focus.
 class Relief {
   constructor(rise,names){
@@ -12,7 +12,7 @@ class Relief {
     this.scratch.width=760;
     this.scratch.height=196;
   }
-  layout(w,h,viewportW,viewportH){
+  layout(w,h,viewportW,viewportH,pageBottom){
     const tall=h>w;
     const aspect=viewportW/viewportH*h/w;
     // Match the horizontal framing of the two cameras. Counter any stretch
@@ -22,16 +22,21 @@ class Relief {
     this.edges=axes.slice(1).map((x,i)=>(x+axes[i])/2);
     this.left=axes[0]-(axes[1]-axes[0])/2;
     this.right=axes[3]+(axes[3]-axes[2])/2;
-    const size=tall?.704:1;
-    const line=h*(tall?.607:.83);
+    // pageBottom is the bottom of the section in local canvas coordinates.
+    // Cropping a tall frame or letterboxing a wide one changes that position.
+    const size=tall?.734:1;
+    const sy=size*aspect;
+    const stems=h*(tall?.577:.763);
+    const middle=Math.min((stems+pageBottom*h)/2,h*.984-95*sy);
+    const y=middle-89*sy;
     this.columns=axes.map(x=>({
-      x:x*w-200*size,y:line-48*size*aspect,
-      width:400*size,height:196*size*aspect
+      x:x*w-200*size,y,width:400*size,height:196*sy
     }));
+    this.labelTop=(y+7*sy)/h;
     const k=tall?1.06:.82;
     this.box={x:(w-760*k)/2,y:h*(tall?.337:.118)-52*k*aspect,width:760*k,height:108*k*aspect};
     this.top=tall?.389:.192;
-    this.bottom=(line+127*size*aspect)/h;
+    this.bottom=Math.min(pageBottom,(y+188*sy)/h);
   }
   hit({x,y}){
     if(x<this.left||x>this.right||y<this.top||y>this.bottom)return null;
@@ -61,18 +66,21 @@ class Relief {
       if(t>=1)return 1;
       moving=true;
       if(t<=0)return 0;
-      const p=t*t*(3-2*t);
-      return p+.072*Math.sin(Math.PI*Math.max(0,2*t-1));
+      // The die lifts the surface, pushes a little past its final height,
+      // then releases while the foot stays fixed to the floor.
+      const u=Math.min(1,t/.78);
+      const release=Math.max(0,(t-.78)/.22);
+      return 1.115*u*u*(3-2*u)-.115*release*release*(3-2*release);
     };
     for(let i=0;i<4;i++){
       const target=this.hovered===i?1:0;
       this.lifts[i]+=(target-this.lifts[i])*(1-Math.exp(-dt*11));
       if(Math.abs(target-this.lifts[i])>.003)moving=true;
       else this.lifts[i]=target;
-      const p=press((elapsed-.095*i)/1.03);
-      this.stamp(ctx,this.names,i,400,196,this.columns[i],p*(1+this.lifts[i]/7));
+      const p=press((elapsed-.063*i)/.88);
+      this.stamp(ctx,this.names,i,400,196,this.columns[i],Math.min(8/7,p*(1+this.lifts[i]/7)));
     }
-    if(!cinema)this.stamp(ctx,this.rise,0,760,108,this.box,press((elapsed-.48)/.98));
+    if(!cinema)this.stamp(ctx,this.rise,0,760,108,this.box,press((elapsed-.28)/.85));
     return moving;
   }
 }

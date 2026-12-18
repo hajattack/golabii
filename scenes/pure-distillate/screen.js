@@ -3,6 +3,11 @@ const $=sel=>document.querySelector(sel), wet=$('#wet'), v=$('#screen'), films=[
 
 const shape=matchMedia('(max-aspect-ratio:6/5)');
 const filmVersion='?v=bloom75';
+// At 24 fps a 43-frame lead brings the first fall forward by 1.79 s.
+// During the mist intro we gain the same time by shortening the wipe.
+const fallLead=43/24, swipeSeconds=2.05, liftSeconds=.74;
+// Keep the full bouquets in view at the end of the shorter wipe.
+const mistRate=.575;
 const embedded=parent!==window;
 let visible=!embedded,announced=false,framePending=false;
 const poster=new Image(),clearPoster=new Image();
@@ -20,10 +25,10 @@ poster.onload=clearPoster.onload=update;
 const cue=$('#invitation'), plate=new Image(),imprint=new Image(),invitation=new Relief(plate,imprint);
 let riseAt=null;
 plate.onload=imprint.onload=update;
-plate.src='Rise.webp';imprint.src='Names.webp';
+plate.src='Rise.webp?v=rubyrelief';imprint.src='Names.webp?v=rubyrelief';
 function positionCue(){
  const r=look.getBoundingClientRect();
- invitation.layout(look.width,look.height,r.width,r.height);
+ invitation.layout(look.width,look.height,r.width,r.height,(innerHeight-r.top)/r.height);
  const box=invitation.box;
  cue.style.left=(box.x/look.width*100)+'%';
  cue.style.top=((box.y+box.height/2)/look.height*100)+'%';
@@ -32,6 +37,7 @@ function positionCue(){
  const grid=$('.names');
  grid.style.left=100*invitation.left+'%';
  grid.style.right=100*(1-invitation.right)+'%';
+ grid.style.top=invitation.labelTop*100+'%';
  grid.style.bottom=(1-invitation.bottom)*100+'%';
  update();
 }
@@ -41,9 +47,9 @@ function riseTime(now){
 }
 function showCue(now){
  const elapsed=riseTime(now);
- cue.hidden=!settled||elapsed<=.72||!plate.naturalWidth;
+ cue.hidden=!settled||elapsed<=.52||!plate.naturalWidth;
  if(!settled)return;
- if(elapsed<1.55)update();
+ if(elapsed<1.18)update();
  else riseAt=null;
 }
 function icon(){
@@ -60,7 +66,7 @@ function syncPlayback(){
    }else if(el.src){
      // Keep both views in step as the buds open behind the glass.
      // Return to normal speed for the cascade once the glass clears.
-     el.playbackRate=settled?1:.35;
+     el.playbackRate=settled?1:mistRate;
      el.muted=true;
      el.play().catch(err=>{
        if(err.name==='NotAllowedError'&&el===v){running=false;syncPlayback();icon()}
@@ -103,7 +109,7 @@ function choose(){
  if(portrait===tall){positionCue();glass.crop(crop());if(glass.over)clearAll();return}
  tall=portrait;
  const name=tall?'Portrait':'Ruby';
- seek=v.readyState>=2?v.currentTime:0;
+ seek=v.readyState>=2?v.currentTime:(settled?fallLead:0);
  lastV=-1;pointer=null;then=null;
  look.width=tall?1152:2048;look.height=tall?2304:1152;positionCue();
  poster.src=name+'.webp'+filmVersion;
@@ -137,22 +143,29 @@ function restart(){
 function clearAll(){
  if(settled||reveal!==null)return;
  interrupted=true;hint.hidden=true;reveal=performance.now();
+ // When someone swipes early, advance through the remaining bloom during
+ // the lift. Both views keep the same clock, with no cut under the finger.
+ if(running&&wet.readyState>=2&&v.readyState>=2){
+   const remaining=Math.max(0,1-wet.currentTime/(mistRate*swipeSeconds));
+   const rate=mistRate+remaining*1.31/liftSeconds;
+   for(const el of films)el.playbackRate=rate;
+ }
  if(!glass.amount)glass.line({x:.49,y:.5},{x:.51,y:.5},.22);
  remember();update()
 }
 hint.onclick=clearAll;
 function animateGlass(now){
- const dt=then===null?0:Math.max(0,Math.min(.075,(now-then)/1000));
+ const dt=then===null?0:Math.max(0,(now-then)/1000);
  then=now;
  if(!settled&&reveal===null&&!interrupted&&!pointer&&running&&tour<3.35){
-   tour=Math.min(3.35,tour+dt);
+   tour=Math.min(3.35,tour+dt*3.35/swipeSeconds);
    glass.demo(tour);
    if(glass.over)clearAll();
    if(tour===3.35&&embedded)clearAll();
    update();
  }
  if(reveal!==null){
-   glass.develop(reduced.matches?1:(now-reveal)/1240);
+   glass.develop(reduced.matches?1:(now-reveal)/(liftSeconds*1000));
    if(glass.done){
      settled=true;riseAt=now;reveal=null;strokes=[];wet.pause();remember()
    }
@@ -316,6 +329,7 @@ function enlarge(on){
   zoom.setAttribute('aria-label',label);zoom.title=label;
   backButton.setAttribute('aria-label',on?'Return to benefits':'Return to garden');
 }
+portrait.onloadedmetadata=()=>{if(portrait.duration>fallLead)portrait.currentTime=fallLead};
 motion.onclick=()=>{wantsMotion=!wantsMotion;motionLabel();syncPortrait()};
 portrait.onerror=()=>{
   if(!portrait.error)return;
