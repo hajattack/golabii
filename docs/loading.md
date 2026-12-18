@@ -32,7 +32,9 @@ Most released scenes restart when the visitor returns. Pure Distillate remembers
 
 ### Pure Distillate
 
-The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The player uses a landscape or portrait pair of silent 12-second loops, with matching WebP stills in the same directory for the loading poster and playback fallback. Both films run at half speed while the buds open behind the glass. After the mist lifts, only the clear loop plays at normal speed. Rose, chicory, saffron and willow shed their petals, leaves and catkins in sequence before the next bloom. Playback stops when the scene leaves view or a flower card opens.
+The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The page picks the landscape or portrait pair of silent 7.5-second loops. Each has a matching WebP fallback. Both views start at 35% speed to show full bouquets when the glass lifts. Then the clear film plays at normal speed through bloom, fall and a quick return to flower.
+
+Selecting a bouquet pauses the overview and loads only that flower’s 7.5-second portrait. The previous and next controls switch the notes and the film together. Pause and enlarge work on the same video, so changing the size keeps its place. Escape closes the enlarged view first, then the notes. Closing the notes releases the portrait and resumes the overview if it was playing. The player pauses out of view. Reduced motion and data saver show the portrait still until the visitor chooses play.
 
 On the homepage the glass clears after the example swipe. Visitors can also drag sideways, tap the glass or use C. The replay arrow or R restores the mist. Vertical swipes scroll the page. Reduced motion starts on a still of all four bouquets in full bloom.
 

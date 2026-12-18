@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#6b1a2a">
 <title>Golabii · Pure Distillate</title>
 <meta name="description" content="Wipe the glass to discover rose, chicory, saffron and willow in bloom. Explore their Persian names, uses and research.">
-<link rel="stylesheet" href="screen.css">
+<link rel="stylesheet" href="screen.css?v=bloom75">
 </head>
 <body>
 <main id="gallery">
@@ -34,16 +34,25 @@
   <button aria-label="Explore saffron"><span>Saffron</span><small lang="fa" dir="rtl">زعفران</small></button>
   <button aria-label="Explore willow"><span>Willow</span><small lang="fa" dir="rtl">بیدمشک</small></button>
   </div>
-  <p id="swipe-intro" hidden>Swipe sideways or drag to wipe away the mist. Select “Swipe to clear” to reveal all four flowers at once. You can also press C. The curved arrow resets the glass.</p>
+  <p id="swipe-intro" hidden>Swipe sideways or drag to wipe away the mist. Select “Swipe to clear” to reveal all four flowers at once. Choose a flower to play its close-up and read its notes. You can also press C. The curved arrow resets the glass.</p>
  <button id="hint" type="button" aria-label="Clear the glass" title="Clear the glass · C">Swipe to clear <svg viewBox="0 0 40 16"><path d="M1 8h37m-7-6 7 6-7 6"/></svg></button>
  </section>
 </main>
 <dialog id="study" aria-labelledby="name" aria-describedby="note">
  <div class="paper">
   <button id="back" class="circle" aria-label="Return to garden" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
-  <div class="petals" aria-hidden="true"></div>
-  <article aria-live="polite" aria-atomic="true">
-   <div class="heading"><h2 id="name"></h2><span id="persian" lang="fa" dir="rtl"></span></div>
+  <div class="portrait">
+   <div class="portrait-frame">
+    <video id="bloom" playsinline muted loop preload="none" aria-hidden="true"></video>
+    <span class="caption" aria-hidden="true"></span>
+   </div>
+   <div class="film-tools">
+    <button id="motion" class="circle" aria-label="Pause close-up"><svg viewBox="0 0 24 24"><path class="running" d="M9 5v14M15 5v14"/><path class="paused" d="M7 4l12 8-12 8Z"/></svg></button>
+    <button id="zoom" class="circle" aria-label="Enlarge close-up" aria-expanded="false"><svg viewBox="0 0 24 24"><path class="enlarge" d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/><path class="shrink" d="M9 4v5H3M21 9h-6V4M15 20v-5h6M3 15h6v5"/></svg></button>
+   </div>
+  </div>
+  <div class="heading" aria-live="polite" aria-atomic="true"><h2 id="name"></h2><span id="persian" lang="fa" dir="rtl"></span></div>
+  <article aria-labelledby="name">
    <ul id="notes"></ul>
    <p id="note"></p>
   </article>
@@ -53,7 +62,7 @@
 </dialog>
 <script src="notes.js"></script>
 <script src="swipe.js"></script>
-<script src="invitation.js?v=breeze1"></script>
-<script src="screen.js?v=breeze1"></script>
+<script src="invitation.js?v=bloom75"></script>
+<script src="screen.js?v=bloom75"></script>
 </body>
 </html>

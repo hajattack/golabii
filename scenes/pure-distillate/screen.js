@@ -2,8 +2,7 @@
 const $=sel=>document.querySelector(sel), wet=$('#wet'), v=$('#screen'), films=[wet,v], dialog=$('#study'),play=$('#pause'),gallery=$('#gallery'),look=$('#look'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),buttons=Array.from(document.querySelectorAll('.names button'));
 
 const shape=matchMedia('(max-aspect-ratio:6/5)');
-const filmVersion='?v=breeze1';
-const stills=['Rose','Chicory','Saffron','Willow'];
+const filmVersion='?v=bloom75';
 const embedded=parent!==window;
 let visible=!embedded,announced=false,framePending=false;
 const poster=new Image(),clearPoster=new Image();
@@ -54,13 +53,14 @@ function icon(){
 }
 function syncPlayback(){
  then=null;
+ syncPortrait();
  for(const el of films){
    if(!visible||document.hidden||dialog.open||!running||(settled&&el===wet)){
      el.pause();
    }else if(el.src){
      // Keep both views in step as the buds open behind the glass.
      // Return to normal speed for the cascade once the glass clears.
-     el.playbackRate=settled?1:.5;
+     el.playbackRate=settled?1:.35;
      el.muted=true;
      el.play().catch(err=>{
        if(err.name==='NotAllowedError'&&el===v){running=false;syncPlayback();icon()}
@@ -275,6 +275,60 @@ $('#expand').onclick=async()=>{
  try{await gallery.requestFullscreen()}catch{exitCinema()}
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){gallery.classList.remove('cinema');update()}});
+// A single, muted portrait follows the selected plant. The two overview
+// films remain paused for as long as the notes are open.
+const portrait=$('#bloom'),motion=$('#motion'),zoom=$('#zoom'),backButton=$('#back');
+let portraitURL='',wantsMotion=!reduced.matches&&!navigator.connection?.saveData;
+function motionLabel(){
+  const label=wantsMotion?'Pause close-up':'Play close-up';
+  motion.classList.toggle('stopped',!wantsMotion);
+  motion.setAttribute('aria-label',label);motion.title=label;
+}
+function syncPortrait(){
+  if(!dialog.open||!visible||document.hidden||!wantsMotion||!portraitURL){
+    portrait.pause();
+    return;
+  }
+  if(!portrait.hasAttribute('src'))portrait.src=portraitURL;
+  if(!portrait.paused)return;
+  portrait.muted=true;
+  const playing=portraitURL;
+  portrait.play().catch(err=>{
+    if(playing!==portraitURL||err.name==='AbortError')return;
+    wantsMotion=false;motionLabel();
+  });
+}
+function loadPortrait(i){
+  const stem=notes[i].name;
+  portrait.pause();
+  portrait.removeAttribute('src');
+  portrait.poster=stem+'.webp'+filmVersion;
+  portrait.load();
+  portraitURL=stem+'.mp4'+filmVersion;
+  $('.caption').style.backgroundPositionX=(i*100/3)+'%';
+  motion.hidden=false;
+  motionLabel();
+}
+function enlarge(on){
+  dialog.classList.toggle('enlarged',on);
+  zoom.setAttribute('aria-expanded',String(on));
+  const label=on?'Show benefits':'Enlarge close-up';
+  zoom.setAttribute('aria-label',label);zoom.title=label;
+  backButton.setAttribute('aria-label',on?'Return to benefits':'Return to garden');
+}
+motion.onclick=()=>{wantsMotion=!wantsMotion;motionLabel();syncPortrait()};
+portrait.onerror=()=>{
+  if(!portrait.error)return;
+  // Keep the matching still and the notes usable even on a failed download.
+  portraitURL='';motion.hidden=true;
+  portrait.removeAttribute('src');portrait.load();
+};
+zoom.onclick=()=>enlarge(!dialog.classList.contains('enlarged'));
+portrait.onclick=zoom.onclick;
+reduced.addEventListener('change',e=>{
+  if(e.matches){wantsMotion=false;motionLabel();syncPortrait()}
+});
+
 function openPlant(i){
   const first=!dialog.open;
   clearTimeout(exitTimer);
@@ -283,7 +337,7 @@ function openPlant(i){
   $('#name').textContent=plant.name;
   $('#persian').textContent=plant.fa;
   $('#note').textContent=plant.note;
-  $('.petals').style.backgroundImage='url("'+stills[active]+'.jpg")';
+  loadPortrait(active);
   const list=$('#notes');
   list.replaceChildren();
   for(const [label,line,url] of plant.rows){
@@ -302,15 +356,28 @@ function openPlant(i){
   if(first){
     dialog.showModal();syncPlayback();$('#back').focus({preventScroll:true});
     dialog.getBoundingClientRect();
-  }else if(!reduced.matches){
-    for(const item of [$('.petals'),$('article')])item.animate([{opacity:.3,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:370,easing:'ease-out'});
+  }else{
+    syncPortrait();
+    if(!reduced.matches){
+      for(const item of [$('article'),$('.heading')]){
+        item.animate([{opacity:.28,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:270,easing:'ease-out'});
+      }
+    }
   }
-  dialog.scrollTop=0;
+  $('article').scrollTop=0;
   requestAnimationFrame(()=>dialog.classList.add('opened'));
 }
 function back(){
+  if(dialog.classList.contains('enlarged')){enlarge(false);return}
   dialog.classList.remove('opened');clearTimeout(exitTimer);
-  exitTimer=setTimeout(()=>{dialog.close();if(buttons.includes(document.activeElement))buttons[active].focus({preventScroll:true});syncPlayback()},reduced.matches?0:300)
+  portrait.pause();
+  exitTimer=setTimeout(()=>{
+    dialog.close();
+    portraitURL='';
+    portrait.removeAttribute('src');portrait.load();
+    if(buttons.includes(document.activeElement))buttons[active].focus({preventScroll:true});
+    syncPlayback();
+  },reduced.matches?0:300)
 }
 buttons.forEach((b,i)=>b.onclick=()=>{clearAll();openPlant(i)});
 cue.onclick=()=>openPlant(0);
