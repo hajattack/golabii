@@ -1,6 +1,6 @@
 # How the home page loads
 
-The home page holds seven 3D scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
+The home page holds eight interactive scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
 
 ## 1. Nothing below the fold is fetched early
 
@@ -29,3 +29,11 @@ A released scene starts from its beginning when the visitor returns.
 1. Wrap the iframe: `<div class="scene-host" data-scene="name"><picture class="scene-poster">…</picture><iframe data-src="scenes/name.html"></iframe></div>`.
 2. In the scene, draw one frame even while off screen, then post `golabii-scene-ready`. Wait for the scene's own images and fonts first, and keep pausing its render loop while off screen.
 3. Capture its first frame at desktop and phone size for the two posters.
+
+### Petals, Water and Bloom
+
+The three scenes share one slot after the Botanical Garden. The section link is `/#petals-water-bloom`. The player also runs directly at `/scenes/petals-water-bloom/` with fragments `#petals`, `#water` and `#bloom`.
+
+The embedded player opens on the airborne lettering to match the poster. Its observer pauses playback and sound outside the viewport. A drag starting on the bottle pours, while a swipe on the surrounding ground scrolls the homepage.
+
+The player uses a baked 3D trajectory (`flight.bin`), a flower atlas (`petals.webp`) and rendered glass layers (`bottle.webp`). The WebGL and Canvas renderers share the same geometry and droplet velocities.
