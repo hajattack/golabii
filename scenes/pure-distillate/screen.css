@@ -1,5 +1,5 @@
 @font-face{font-family:Gloock;src:url(Gloock-Regular.ttf) format("truetype");font-display:swap}
-:root{--night:#290910;--ink:#fff3f1;--rose:#f1b493;--ui:#fff2f1;--mark:#ff7c85;--ground:#4a0e1c;--glow:#33050b7e;--dialog:#350b16;color-scheme:dark}
+:root{--night:#290910;--ink:#fff3f1;--rose:#f1b493;--ui:#fff2f1;--mark:#f1c170;--ground:#4a0e1c;--glow:#33050b7e;--dialog:#350b16;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;overflow:hidden;height:100%;background:var(--ground);color:var(--ink);font-family:Gloock,Georgia,serif}
 button,a,summary{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -27,8 +27,7 @@ h1{position:absolute;left:-10000px;top:0}
 .names{display:grid;position:absolute;inset:79% 10% 5%;grid-template-columns:repeat(4,1fr);z-index:3;pointer-events:none}
 .names button{font-size:0;min-width:0}
 .names span,.names small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-#invitation{position:absolute;font-size:0;z-index:2;min-height:40px;transform:translateY(-50%)}
-#gallery.cinema :is(.names,header,#hint,#invitation){display:none}
+#gallery.cinema :is(.names,header,#hint){display:none}
 #look[data-phase="clear"]{cursor:default}
 #look[data-hit="true"]{cursor:pointer}
 #hint{position:absolute;left:50%;top:87%;min-height:44px;padding:0 1em;transform:translate(-50%,-50%);display:flex;gap:.88em;align-items:center;z-index:2;white-space:nowrap;text-transform:uppercase;font:560 clamp(10px,.92vw,19px)/1.5 -apple-system,Helvetica,sans-serif;letter-spacing:.205em;color:#fff0f1;text-shadow:0 1px 4px #1c0008,0 1px 16px #1c0008;transition:opacity .32s}
@@ -190,8 +189,8 @@ nav #previous:hover svg{transform:translateX(-3px)}
 .enlarged .portrait-frame{inset:0;width:auto;mask-image:none}
 .enlarged #bloom{cursor:zoom-out}
 .enlarged .caption{
- display:block;pointer-events:none;position:absolute;left:25.31%;width:49.38%;top:81.85%;height:13.61%;
- background-image:url("Names.webp?v=rubyrelief");background-size:400% 900%;background-position-y:87.5%;
+ display:block;pointer-events:none;position:absolute;left:35.62%;width:28.76%;top:84.45%;height:7.92%;
+ background-image:url("Names.webp?v=gold190");background-size:400% 900%;background-position-y:87.5%;
 }
 .enlarged .film-tools{left:13px;top:13px;bottom:auto}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,#study,#study::backdrop{animation:none!important;transition:none!important}}

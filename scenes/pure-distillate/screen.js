@@ -2,7 +2,7 @@
 const $=sel=>document.querySelector(sel), wet=$('#wet'), v=$('#screen'), films=[wet,v], dialog=$('#study'),play=$('#pause'),gallery=$('#gallery'),look=$('#look'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),buttons=Array.from(document.querySelectorAll('.names button'));
 
 const shape=matchMedia('(max-aspect-ratio:6/5)');
-const filmVersion='?v=bloom75';
+const filmVersion='?v=gold190';
 // At 24 fps a 43-frame lead brings the first fall forward by 1.79 s.
 // During the mist intro we gain the same time by shortening the wipe.
 const fallLead=43/24, swipeSeconds=2.05, liftSeconds=.74;
@@ -22,35 +22,23 @@ function remember(){
 }
 function update(){dirty=true;scheduleFrame()}
 poster.onload=clearPoster.onload=update;
-const cue=$('#invitation'), plate=new Image(),imprint=new Image(),invitation=new Relief(plate,imprint);
+const imprint=new Image(),relief=new Relief(imprint);
 let riseAt=null;
-plate.onload=imprint.onload=update;
-plate.src='Rise.webp?v=rubyrelief';imprint.src='Names.webp?v=rubyrelief';
-function positionCue(){
+imprint.onload=update;
+imprint.src='Names.webp'+filmVersion;
+function positionNames(){
  const r=look.getBoundingClientRect();
- invitation.layout(look.width,look.height,r.width,r.height,(innerHeight-r.top)/r.height);
- const box=invitation.box;
- cue.style.left=(box.x/look.width*100)+'%';
- cue.style.top=((box.y+box.height/2)/look.height*100)+'%';
- cue.style.width=(box.width/look.width*100)+'%';
- cue.style.height=(box.height/look.height*100)+'%';
+ relief.layout(look.width,look.height,r.width,r.height,(innerHeight-r.top)/r.height);
  const grid=$('.names');
- grid.style.left=100*invitation.left+'%';
- grid.style.right=100*(1-invitation.right)+'%';
- grid.style.top=invitation.labelTop*100+'%';
- grid.style.bottom=(1-invitation.bottom)*100+'%';
+ grid.style.left=100*relief.left+'%';
+ grid.style.right=100*(1-relief.right)+'%';
+ grid.style.top=relief.labelTop*100+'%';
+ grid.style.bottom=(1-relief.bottom)*100+'%';
  update();
 }
 function riseTime(now){
  if(!settled)return null;
  return riseAt===null||reduced.matches?99:(now-riseAt)/1000;
-}
-function showCue(now){
- const elapsed=riseTime(now);
- cue.hidden=!settled||elapsed<=.52||!plate.naturalWidth;
- if(!settled)return;
- if(elapsed<1.18)update();
- else riseAt=null;
 }
 function icon(){
  play.classList.toggle('stopped',!running);
@@ -106,12 +94,12 @@ function loadFilm(el,url){
 }
 function choose(){
  const portrait=shape.matches;
- if(portrait===tall){positionCue();glass.crop(crop());if(glass.over)clearAll();return}
+ if(portrait===tall){positionNames();glass.crop(crop());if(glass.over)clearAll();return}
  tall=portrait;
  const name=tall?'Portrait':'Ruby';
  seek=v.readyState>=2?v.currentTime:(settled?fallLead:0);
  lastV=-1;pointer=null;then=null;
- look.width=tall?1152:2048;look.height=tall?2304:1152;positionCue();
+ look.width=tall?1152:2048;look.height=tall?2304:1152;positionNames();
  poster.src=name+'.webp'+filmVersion;
  clearPoster.src=name+'-clear.webp'+filmVersion;
  restore();
@@ -137,7 +125,7 @@ function restart(){
  if(dialog.open)return;
  for(const el of films){if(el.readyState)el.currentTime=0;el.playbackRate=1}
  seek=tour=0;then=reveal=pointer=null;
- interrupted=settled=false;strokes=[];riseAt=null;cue.hidden=true;
+ interrupted=settled=false;strokes=[];riseAt=null;
  lastV=-1;restore();remember();running=true;ensureFilms();syncPlayback();icon()
 }
 function clearAll(){
@@ -190,11 +178,10 @@ function paint(now){
    else v.playbackRate=wet.playbackRate-(Math.abs(d)>.012?Math.max(-.06,Math.min(.06,d*.84)):0);
  }else if(settled&&v.playbackRate!==1)v.playbackRate=1;
  if(visible&&!document.hidden)animateGlass(now);
- showCue(now);
  const frame=Math.floor(v.currentTime*24);
  if(lastV===frame&&!dirty)return;
  glass.render(ctx,mist,clear);
- const moving=invitation.draw(ctx,riseTime(now),gallery.classList.contains('cinema'),now);
+ const moving=relief.draw(ctx,riseTime(now),now);
  if(!interrupted&&!settled&&tour<3.35)glass.hand(ctx,tour);
  lastV=frame;dirty=moving;
  look.classList.add('ready');
@@ -220,7 +207,7 @@ function coord(e){
  const r=look.getBoundingClientRect();
  return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};
 }
-function hit(p){return settled?invitation.hit(p):null}
+function hit(p){return settled?relief.hit(p):null}
 function drag(p){
  if(settled||reveal!==null)return;
  if(!pointer.path){
@@ -241,7 +228,7 @@ function move(e){
  const p=coord(e);
  if(!pointer){
    const h=hit(p);look.dataset.hit=h!==null;
-   invitation.hover(settled&&typeof h==='number'?h:null);update();return
+   relief.hover(settled&&typeof h==='number'?h:null);update();return
  }
  if(e.pointerId!==pointer.id)return;
  if(Math.hypot(pointer.x-e.clientX,pointer.y-e.clientY)>4)pointer.moved=true;
@@ -252,10 +239,10 @@ function move(e){
  if(pointer.moved)drag(p)
 }
 look.addEventListener('pointermove',move);
-look.addEventListener('pointerleave',()=>{invitation.hover(null);update()});
+look.addEventListener('pointerleave',()=>{relief.hover(null);update()});
 buttons.forEach((b,i)=>{
- b.addEventListener('focus',()=>{if(settled){invitation.hover(i);update()}});
- b.addEventListener('blur',()=>{invitation.hover(null);update()});
+ b.addEventListener('focus',()=>{if(settled){relief.hover(i);update()}});
+ b.addEventListener('blur',()=>{relief.hover(null);update()});
 });
 look.addEventListener('lostpointercapture',e=>{
  if(pointer?.id===e.pointerId)pointer=null;
@@ -394,7 +381,6 @@ function back(){
   },reduced.matches?0:300)
 }
 buttons.forEach((b,i)=>b.onclick=()=>{clearAll();openPlant(i)});
-cue.onclick=()=>openPlant(0);
 $('#back').onclick=back;
 dialog.oncancel=e=>{e.preventDefault();back()};
 $('#previous').onclick=()=>openPlant(active-1);

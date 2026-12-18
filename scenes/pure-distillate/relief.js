@@ -2,14 +2,13 @@
 // A tile is one height of the moulded floor, including its rounded foot and cast shadow.
 // Eight stages raise the face. The last one gives it extra height on focus.
 class Relief {
-  constructor(rise,names){
-    this.rise=rise;
+  constructor(names){
     this.names=names;
     this.hovered=null;
     this.lifts=[0,0,0,0];
     this.lastTime=null;
     this.scratch=document.createElement('canvas');
-    this.scratch.width=760;
+    this.scratch.width=400;
     this.scratch.height=196;
   }
   layout(w,h,viewportW,viewportH,pageBottom){
@@ -24,19 +23,21 @@ class Relief {
     this.right=axes[3]+(axes[3]-axes[2])/2;
     // pageBottom is the bottom of the section in local canvas coordinates.
     // Cropping a tall frame or letterboxing a wide one changes that position.
-    const size=tall?.734:1;
+    // The outlines use 64 units per em. Match the old 50-unit headline
+    // at each breakpoint, with a little more space between mobile columns.
+    const size=50/64*(tall?1.06:.82);
+    const sx=tall?.93*size:size;
     const sy=size*aspect;
     const stems=h*(tall?.577:.763);
     const middle=Math.min((stems+pageBottom*h)/2,h*.984-95*sy);
     const y=middle-89*sy;
     this.columns=axes.map(x=>({
-      x:x*w-200*size,y,width:400*size,height:196*sy
+      x:x*w-200*sx,y,width:400*sx,height:196*sy
     }));
-    this.labelTop=(y+7*sy)/h;
-    const k=tall?1.06:.82;
-    this.box={x:(w-760*k)/2,y:h*(tall?.337:.118)-52*k*aspect,width:760*k,height:108*k*aspect};
+    const reach=Math.max(90*sy,22*h/viewportH);
+    this.labelTop=(middle-reach)/h;
+    this.bottom=Math.min(pageBottom,(middle+reach)/h);
     this.top=tall?.389:.192;
-    this.bottom=Math.min(pageBottom,(y+188*sy)/h);
   }
   hit({x,y}){
     if(x<this.left||x>this.right||y<this.top||y>this.bottom)return null;
@@ -44,7 +45,8 @@ class Relief {
   }
   hover(i){this.hovered=i}
   // Cross-fade premultiplied pixels so fine outlines retain their weight.
-  stamp(ctx,img,col,w,h,r,pressure){
+  stamp(ctx,col,r,pressure){
+    const img=this.names,w=400,h=196;
     if(pressure<=0||!img.naturalWidth)return;
     const f=pressure<1 ? 8*pressure-1 : Math.min(8,7*pressure);
     const lo=Math.floor(f),mix=f-lo;
@@ -57,7 +59,7 @@ class Relief {
     c.globalAlpha=mix;draw(c,lo+1,0,0,w,h);
     ctx.drawImage(this.scratch,0,0,w,h,r.x,r.y,r.width,r.height);
   }
-  draw(ctx,elapsed,cinema,now){
+  draw(ctx,elapsed,now){
     if(elapsed===null)return false;
     const dt=this.lastTime===null?0:Math.min(.1,(now-this.lastTime)/1000);
     this.lastTime=now;
@@ -78,9 +80,8 @@ class Relief {
       if(Math.abs(target-this.lifts[i])>.003)moving=true;
       else this.lifts[i]=target;
       const p=press((elapsed-.063*i)/.88);
-      this.stamp(ctx,this.names,i,400,196,this.columns[i],Math.min(8/7,p*(1+this.lifts[i]/7)));
+      this.stamp(ctx,i,this.columns[i],Math.min(8/7,p*(1+this.lifts[i]/7)));
     }
-    if(!cinema)this.stamp(ctx,this.rise,0,760,108,this.box,press((elapsed-.28)/.85));
     return moving;
   }
 }
