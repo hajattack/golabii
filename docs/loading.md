@@ -32,9 +32,9 @@ Most released scenes restart when the visitor returns. Pure Distillate remembers
 
 ### Pure Distillate
 
-The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The player uses a landscape or portrait pair of silent 12-second loops, with matching WebP stills in the same directory for the loading poster and playback fallback. Only the clear loop plays after the mist lifts. Playback stops when the scene leaves view or a flower card opens.
+The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The player uses a landscape or portrait pair of silent 12-second loops, with matching WebP stills in the same directory for the loading poster and playback fallback. Both films run at half speed while the buds open behind the glass. After the mist lifts, only the clear loop plays at normal speed. Rose, chicory, saffron and willow shed their petals, leaves and catkins in sequence before the next bloom. Playback stops when the scene leaves view or a flower card opens.
 
-On the homepage the glass clears after the example swipe. Visitors can also drag sideways, tap the glass or use C. The replay arrow or R restores the mist. Vertical swipes scroll the page. Reduced motion starts on the clear still.
+On the homepage the glass clears after the example swipe. Visitors can also drag sideways, tap the glass or use C. The replay arrow or R restores the mist. Vertical swipes scroll the page. Reduced motion starts on a still of all four bouquets in full bloom.
 
 `Names.webp` contains one column per bouquet in display order. `Rise.webp` contains the invitation. Each has eight stages of raised type and a ninth for extra height on hover or keyboard focus. `invitation.js` positions the lettering and touch areas together.
 

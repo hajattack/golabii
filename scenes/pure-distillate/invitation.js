@@ -17,8 +17,8 @@ class Relief {
     const aspect=viewportW/viewportH*h/w;
     // Match the horizontal framing of the two cameras. Counter any stretch
     // of the film in the browser so type keeps the same proportions.
-    const scale=tall?.96:.84;
-    const axes=[283.8,784.3,1260.4,1745.1].map(x=>.5+(x/2048-.5)*scale);
+    const scale=tall?1920/1696:1;
+    const axes=[.192,.397,.602,.805].map(x=>.5+(x-.5)*scale);
     this.edges=axes.slice(1).map((x,i)=>(x+axes[i])/2);
     this.left=axes[0]-(axes[1]-axes[0])/2;
     this.right=axes[3]+(axes[3]-axes[2])/2;

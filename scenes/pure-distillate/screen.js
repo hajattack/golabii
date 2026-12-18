@@ -2,6 +2,7 @@
 const $=sel=>document.querySelector(sel), wet=$('#wet'), v=$('#screen'), films=[wet,v], dialog=$('#study'),play=$('#pause'),gallery=$('#gallery'),look=$('#look'),reduced=matchMedia('(prefers-reduced-motion: reduce)'),buttons=Array.from(document.querySelectorAll('.names button'));
 
 const shape=matchMedia('(max-aspect-ratio:6/5)');
+const filmVersion='?v=breeze1';
 const stills=['Rose','Chicory','Saffron','Willow'];
 const embedded=parent!==window;
 let visible=!embedded,announced=false,framePending=false;
@@ -57,6 +58,9 @@ function syncPlayback(){
    if(!visible||document.hidden||dialog.open||!running||(settled&&el===wet)){
      el.pause();
    }else if(el.src){
+     // Keep both views in step as the buds open behind the glass.
+     // Return to normal speed for the cascade once the glass clears.
+     el.playbackRate=settled?1:.5;
      el.muted=true;
      el.play().catch(err=>{
        if(err.name==='NotAllowedError'&&el===v){running=false;syncPlayback();icon()}
@@ -92,7 +96,7 @@ function restore(){
 function loadFilm(el,url){
  el.onloadedmetadata=()=>{if(seek>0&&seek<el.duration)el.currentTime=seek};
  el.onloadeddata=el.onseeked=el.onerror=update;
- el.src=url;
+ el.src=url+filmVersion;
 }
 function choose(){
  const portrait=shape.matches;
@@ -102,8 +106,8 @@ function choose(){
  seek=v.readyState>=2?v.currentTime:0;
  lastV=-1;pointer=null;then=null;
  look.width=tall?1152:2048;look.height=tall?2304:1152;positionCue();
- poster.src=name+'.webp';
- clearPoster.src=name+'-clear.webp';
+ poster.src=name+'.webp'+filmVersion;
+ clearPoster.src=name+'-clear.webp'+filmVersion;
  restore();
  // A return visit only needs the clear loop. Keep the stills usable when
  // video is unavailable, including data saver and reduced motion.
@@ -114,7 +118,7 @@ function choose(){
    loadFilm(v,name+'-clear.mp4');
    if(!settled)loadFilm(wet,name+'.mp4');
  }else if(navigator.connection?.saveData){running=false}
- $('#save').href=name+'-clear.mp4';
+ $('#save').href=name+'-clear.mp4'+filmVersion;
  $('#save').download='Golabii - Pure Distillate'+(tall?' - portrait':'')+'.mp4';
  syncPlayback();
 }
@@ -170,7 +174,7 @@ function paint(now){
    let d=v.currentTime-wet.currentTime;
    if(Math.abs(d)>wet.duration*.5)d-=Math.sign(d)*wet.duration;
    if(Math.abs(d)>.09)v.currentTime=wet.currentTime;
-   else v.playbackRate=Math.abs(d)>.012?1-Math.max(-.06,Math.min(.06,d*.84)):1;
+   else v.playbackRate=wet.playbackRate-(Math.abs(d)>.012?Math.max(-.06,Math.min(.06,d*.84)):0);
  }else if(settled&&v.playbackRate!==1)v.playbackRate=1;
  if(visible&&!document.hidden)animateGlass(now);
  showCue(now);
