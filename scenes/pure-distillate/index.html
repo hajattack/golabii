@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#6b1a2a">
+<title>Golabii · Pure Distillate</title>
+<meta name="description" content="Wipe the glass to discover rose, chicory, saffron and willow in bloom. Explore their Persian names, uses and research.">
+<link rel="stylesheet" href="screen.css">
+</head>
+<body>
+<main id="gallery">
+ <header>
+  <div class="wordmark">golabii<span>.</span></div>
+ <div class="tools">
+  <button id="replay" aria-label="Reset glass and replay" title="Reset glass and replay · R"><svg viewBox="0 0 24 24"><path d="M3.9 8a8.7 8.7 0 1 1-.4 7M3.8 3.1V8h4.9"/></svg></button>
+  <button id="pause" aria-label="Pause animation" title="Pause · Space"><svg viewBox="0 0 24 24"><path class="running" d="M9 5v14M15 5v14"/><path class="paused" d="M7 4l12 8-12 8Z"/></svg></button>
+  <button id="expand" aria-label="Watch film full screen" title="Full screen"><svg viewBox="0 0 24 24"><path d="M3 9V4h6M15 4h6v5M21 15v5h-6M9 20H3v-5"/></svg></button>
+  <a download="Golabii - Pure Distillate.mp4" id="save" href="#" aria-label="Download clear film" title="Download clear film"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
+ </div>
+ </header>
+ <h1>Pure Distillate</h1>
+ <section class="stage" aria-label="The four bouquets">
+  <div class="film">
+   <video id="screen" muted playsinline loop preload="auto" aria-hidden="true"></video>
+   <video id="wet" muted playsinline loop preload="auto" aria-hidden="true"></video>
+   <canvas id="look" width="2048" height="1152" role="img" aria-describedby="swipe-intro" aria-label="Rose, chicory, saffron and willow bloom behind misted glass."></canvas>
+  </div>
+  <button id="invitation" aria-label="Tap each to learn the magical benefits" hidden>Tap each to learn the magical benefits</button>
+  <div class="names" aria-label="Explore the flowers">
+  <button aria-label="Explore rose"><span>Rose</span><small lang="fa" dir="rtl">گل محمدی</small></button>
+  <button aria-label="Explore chicory"><span>Chicory</span><small lang="fa" dir="rtl">کاسنی</small></button>
+  <button aria-label="Explore saffron"><span>Saffron</span><small lang="fa" dir="rtl">زعفران</small></button>
+  <button aria-label="Explore willow"><span>Willow</span><small lang="fa" dir="rtl">بیدمشک</small></button>
+  </div>
+  <p id="swipe-intro" hidden>Swipe sideways or drag to wipe away the mist. Select “Swipe to clear” to reveal all four flowers at once. You can also press C. The curved arrow resets the glass.</p>
+ <button id="hint" type="button" aria-label="Clear the glass" title="Clear the glass · C">Swipe to clear <svg viewBox="0 0 40 16"><path d="M1 8h37m-7-6 7 6-7 6"/></svg></button>
+ </section>
+</main>
+<dialog id="study" aria-labelledby="name" aria-describedby="note">
+ <div class="paper">
+  <button id="back" class="circle" aria-label="Return to garden" autofocus><svg viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
+  <div class="petals" aria-hidden="true"></div>
+  <article aria-live="polite" aria-atomic="true">
+   <div class="heading"><h2 id="name"></h2><span id="persian" lang="fa" dir="rtl"></span></div>
+   <ul id="notes"></ul>
+   <p id="note"></p>
+  </article>
+  <nav aria-label="Explore flowers"><button id="previous" aria-label="Previous flower"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-6-7 6 7 6"/></svg><span></span></button>
+  <button id="next" aria-label="Next flower"><span></span><svg viewBox="0 0 24 24"><path d="M3 12h18m-7-6 7 6-7 6"/></svg></button></nav>
+ </div>
+</dialog>
+<script src="notes.js"></script>
+<script src="swipe.js"></script>
+<script src="invitation.js"></script>
+<script src="screen.js"></script>
+</body>
+</html>

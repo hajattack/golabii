@@ -47,6 +47,12 @@
   <link rel="stylesheet" href="courtyard.css?v=20261001" />
   <link rel="stylesheet" href="saffron-map.css?v=20261118" />
   <style>
+    html:has(#pure-distillate:target) { scroll-behavior: auto; }
+    #pure-distillate { height: 100vh; height: 100svh; min-height: 320px; background: #430c17; }
+    #pure-distillate .scene-poster img { object-fit: fill; }
+    @media (max-aspect-ratio: 6/5) {
+      #pure-distillate .scene-poster img { object-fit: cover; }
+    }
     #pomegranate {
       height: 100vh;
       height: 100svh;
@@ -151,7 +157,7 @@
             <span class="ing-item">Persian Rose</span>
             <span class="ing-item">Cardamom</span>
             <span class="ing-item">Chicory</span>
-            <span class="ing-item">Pussywillow</span>
+            <span class="ing-item">Willow</span>
           </div>
         </div>
       </div>
@@ -206,6 +212,21 @@
           id="pomegranateScene"
           data-src="scenes/pomegranate/index.html"
           title="Pluck a pomegranate — tap a seed or drag it free"
+        ></iframe>
+      </div>
+    </section>
+
+    <section id="pure-distillate" aria-label="Pure Distillate">
+      <div class="scene-host" data-scene="pure-distillate">
+        <picture class="scene-poster" aria-hidden="true">
+          <source media="(max-aspect-ratio: 6/5)" srcset="scenes/pure-distillate/Portrait.webp">
+          <img src="scenes/pure-distillate/Ruby.webp" alt="" decoding="async" loading="lazy">
+        </picture>
+        <iframe
+          data-src="scenes/pure-distillate/"
+          title="Pure Distillate. Wipe the glass and select rose, chicory, saffron or willow to explore each flower."
+          style="display:block;width:100%;height:100%;border:0"
+          allowfullscreen
         ></iframe>
       </div>
     </section>
@@ -404,12 +425,12 @@
     <section id="botanical-garden" aria-label="The botanical garden" style="scroll-margin-top:var(--nav-height,80px);background:#25334a">
       <div class="scene-host" data-scene="botanical-garden">
         <picture class="scene-poster" aria-hidden="true">
-          <source media="(max-width: 760px)" srcset="assets/posters/botanical-garden-phone.webp">
-          <img src="assets/posters/botanical-garden-desktop.webp" alt="" decoding="async" loading="lazy">
+          <source media="(max-width: 760px)" srcset="assets/posters/botanical-garden-phone.webp?v=willow-1">
+          <img src="assets/posters/botanical-garden-desktop.webp?v=willow-1" alt="" decoding="async" loading="lazy">
         </picture>
         <iframe
-          data-src="scenes/botanical-garden/index.html?v=20261128"
-          title="Rose, chicory, saffron and pussy willow through the seasons. Select a plant to explore it."
+          data-src="scenes/botanical-garden/index.html?v=willow-1"
+          title="Rose, chicory, saffron and willow through the seasons. Select a plant to explore it."
           style="display:block;width:100%;height:92vh;height:clamp(420px,92svh,1100px);border:0"
         ></iframe>
       </div>

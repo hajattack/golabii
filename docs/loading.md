@@ -1,6 +1,6 @@
 # How the home page loads
 
-The home page holds eight interactive scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
+The home page holds nine interactive scenes in iframes, two videos and a WebGL garden at the bottom. Three rules keep it light.
 
 ## 1. Nothing below the fold is fetched early
 
@@ -22,13 +22,21 @@ The opening uses the original `flora.webp` texture and releases its WebGL contex
 - It is released (WebGL contexts lost, iframe replaced) when it is more than 2 screens away, 1.5 on phones. `data-keep` / `data-keep-small` on the host override this; the courtyard uses 3 / 2.5 because it takes longest to rebuild.
 - At most 3 scenes are alive at once, 2 on phones. When a scene needs room, the least valuable off-screen one gives way.
 
-A released scene starts from its beginning when the visitor returns.
+Most released scenes restart when the visitor returns. Pure Distillate remembers cleared glass for the current tab.
 
 ### Adding a scene
 
 1. Wrap the iframe: `<div class="scene-host" data-scene="name"><picture class="scene-poster">…</picture><iframe data-src="scenes/name.html"></iframe></div>`.
 2. In the scene, draw one frame even while off screen, then post `golabii-scene-ready`. Wait for the scene's own images and fonts first, and keep pausing its render loop while off screen.
 3. Capture its first frame at desktop and phone size for the two posters.
+
+### Pure Distillate
+
+The section at `/#pure-distillate` sits between the pomegranate and Secret Pour. The player uses a landscape or portrait pair of silent 12-second loops, with matching WebP stills in the same directory for the loading poster and playback fallback. Only the clear loop plays after the mist lifts. Playback stops when the scene leaves view or a flower card opens.
+
+On the homepage the glass clears after the example swipe. Visitors can also drag sideways, tap the glass or use C. The replay arrow or R restores the mist. Vertical swipes scroll the page. Reduced motion starts on the clear still.
+
+`Names.webp` contains one column per bouquet in display order. `Rise.webp` contains the invitation. Each has eight stages of raised type and a ninth for extra height on hover or keyboard focus. `invitation.js` positions the lettering and touch areas together.
 
 ### Petals, Water and Bloom
 

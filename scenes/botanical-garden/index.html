@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#25334a">
-  <meta name="description" content="Four botanical collages in motion. Rose, chicory, saffron and pussy willow by Golabii.">
+  <meta name="description" content="Four botanical collages in motion. Rose, chicory, saffron and willow by Golabii.">
   <title>Golabii — From Dawn to Dusk</title>
   <style>@font-face {
   font-family: Gloock;
@@ -277,12 +277,12 @@ a { color: inherit; }
         <div class="gallery-stage">
           <div class="mounts" aria-hidden="true"><div class="mount rose"><i></i></div><div class="mount chicory"><i></i></div><div class="mount saffron"><i></i></div><div class="mount willow"><i></i></div></div>
           <div id="portrait-mount" aria-hidden="true"></div>
-          <div id="canvas-host"><canvas id="garden" role="img" aria-label="Rose, chicory, saffron and pussy willow. Four botanical branches blossom, turn color and shed together in a fourteen-second loop."></canvas></div>
+          <div id="canvas-host"><canvas id="garden" role="img" aria-label="Rose, chicory, saffron and willow. Four botanical branches blossom, turn color and shed together in a fourteen-second loop."></canvas></div>
           <div class="specimens" id="specimens" aria-label="Explore an ingredient">
             <button class="specimen" data-plant="3" aria-label="Explore Rose" aria-expanded="false" aria-controls="focus-caption"><span class="plant-label"><span class="plant-name">Rose</span><span class="plant-native" lang="fa" dir="rtl">گل محمدی</span></span></button>
             <button class="specimen" data-plant="1" aria-label="Explore chicory" aria-expanded="false" aria-controls="focus-caption"><span class="plant-label"><span class="plant-name">Chicory</span><span class="plant-native" lang="fa" dir="rtl">کاسنی</span></span></button>
             <button class="specimen" data-plant="0" aria-label="Explore saffron" aria-expanded="false" aria-controls="focus-caption"><span class="plant-label"><span class="plant-name">Saffron</span><span class="plant-native" lang="fa" dir="rtl">زعفران</span></span></button>
-            <button class="specimen" data-plant="2" aria-label="Explore pussy willow" aria-expanded="false" aria-controls="focus-caption"><span class="plant-label"><span class="plant-name">Pussy willow</span><span class="plant-native" lang="fa" dir="rtl">بیدمشک</span></span></button>
+            <button class="specimen" data-plant="2" aria-label="Explore willow" aria-expanded="false" aria-controls="focus-caption"><span class="plant-label"><span class="plant-name">Willow</span><span class="plant-native" lang="fa" dir="rtl">بیدمشک</span></span></button>
           </div>
         </div>
       </div>
@@ -2089,8 +2089,8 @@ const research=[
   ]
  },
  {
-  "name": "Pussy willow",
-  "slug": "pussy-willow",
+  "name": "Willow",
+  "slug": "willow",
   "note": "Promising early research in animals and the laboratory. Human benefits of willow water are not established.",
   "benefits": [
    {
@@ -2232,7 +2232,7 @@ function setSelected(i){
  $('#evidence-note').textContent=info.note;caption.setAttribute('aria-label',info.name+' research');
  document.querySelectorAll('.specimen').forEach(c=>c.setAttribute('aria-expanded',String(focused&&+c.dataset.plant===selected)));
  turnTarget=0;zoomTarget=1;canvas.dataset.selectedPlant=info.slug;
- canvas.setAttribute('aria-label',focused?info.name+'. Drag to turn; scroll to zoom. Synchronized fourteen-second blossom and petal fall.':'Rose, chicory, saffron and pussy willow. Synchronized fourteen-second blossom and petal fall.');
+ canvas.setAttribute('aria-label',focused?info.name+'. Drag to turn; scroll to zoom. Synchronized fourteen-second blossom and petal fall.':'Rose, chicory, saffron and willow. Synchronized fourteen-second blossom and petal fall.');
 }
 function focus(i){
  focused=true;macroButton.hidden=false;document.body.classList.add('focused');caption.hidden=false;closeCard.hidden=false;setSelected(i);canvas.tabIndex=0;resize();closeCard.focus({preventScroll:true});
@@ -2240,7 +2240,7 @@ function focus(i){
 function unfocus(){
  focused=false;resetLens();macroButton.hidden=true;document.body.classList.remove('focused');caption.hidden=true;closeCard.hidden=true;canvas.tabIndex=-1;turnTarget=0;zoomTarget=1;
  document.querySelectorAll('.specimen').forEach(c=>c.setAttribute('aria-expanded','false'));
- canvas.setAttribute('aria-label','Rose, chicory, saffron and pussy willow. Synchronized fourteen-second blossom and petal fall.');
+ canvas.setAttribute('aria-label','Rose, chicory, saffron and willow. Synchronized fourteen-second blossom and petal fall.');
  resize();document.querySelector(`.specimen[data-plant="${selected}"]`).focus({preventScroll:true});
 }
 function setPlaying(value){
@@ -2365,7 +2365,7 @@ setSelected(3);
 setPlaying(playing);
 canvas.dataset.cycleDuration = String(CYCLE_MS);
 canvas.dataset.displayOrder = displayOrder.map(i => research[i].slug).join(',');
-const initial = new URLSearchParams(location.search).get('plant') || document.body.dataset.plant;
+const initial = new URLSearchParams(location.search).get('plant')?.replace(/^.+-willow$/, 'willow') || document.body.dataset.plant;
 if (initial) {
   const index = research.findIndex(plant => plant.slug === initial);
   if (index >= 0) focus(index);
@@ -2432,7 +2432,7 @@ requestAnimationFrame(frame);
 })();
 </script><script>'use strict';
 (() => {
-  const order=[3,1,0,2], slugs={3:'rose',1:'chicory',0:'saffron',2:'pussy-willow'};
+  const order=[3,1,0,2], slugs={3:'rose',1:'chicory',0:'saffron',2:'willow'};
   const buttons=[...document.querySelectorAll('.specimen')];
   const navigation=document.querySelector('.flower-navigation');
   const scroller=document.querySelector('#gallery-scroll');
@@ -2464,7 +2464,7 @@ requestAnimationFrame(frame);
   const syncMotion=()=>{motion.querySelector('.motion-copy').textContent=motion.getAttribute('aria-pressed')==='true'?'Play':'Pause';};
   motion.addEventListener('click',syncMotion);syncMotion();
   if(location.protocol==='file:')document.querySelector('.download').hidden=true;
-  const current=new URLSearchParams(location.search).get('plant');
+  const current=new URLSearchParams(location.search).get('plant')?.replace(/^.+-willow$/, 'willow');
   if(current){const id=order.find(id=>slugs[id]===current);if(id!==undefined)select(id);}
 })();
 
